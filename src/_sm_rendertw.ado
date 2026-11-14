@@ -48,7 +48,7 @@ program define _sm_rendertw
         capture confirm variable gatevar
         if `badc' | _rc {
             display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see JOURNAL_SCHEMA.md)"
+                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///
@@ -58,7 +58,7 @@ program define _sm_rendertw
             if _rc quietly generate str1 `v' = "."
             quietly replace `v' = "." if `v' == ""
         }
-        * neutralize before any value passes through a macro (TRAPS 1):
+        * neutralize before any value passes through a macro:
         * backtick and double quote become apostrophes (mermaid labels must
         * not carry double quotes), dollar becomes a placeholder swapped back
         * at write time, "<" would read as an html tag and gets mermaid's own

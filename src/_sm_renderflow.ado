@@ -9,7 +9,7 @@
 *! people-to-pixels scale, so a block twice as tall is twice as many
 *! people, in every column.
 *!
-*! Escaping discipline is _sm_renderhtml's (TRAPS 1): journal text is
+*! Escaping discipline is _sm_renderhtml's: journal text is
 *! neutralized to marker characters at import, carried through macros
 *! inertly, and mapped to XML entities at the moment of writing.
 
@@ -38,7 +38,7 @@ program define _sm_renderflow, sclass
         capture confirm variable gatevar
         if `badc' | _rc {
             display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see JOURNAL_SCHEMA.md)"
+                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///

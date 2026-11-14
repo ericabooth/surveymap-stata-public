@@ -15,7 +15,7 @@
 *! answer looks the same in the data.
 *!
 *! Subcommands: (bare) = scan, paths, draw, band, export, receipt, demo, clear.
-*! See proto/JOURNAL_SCHEMA.md for the 20-column journal contract.
+*! See proto/JOURNAL_SCHEMA.md in the GitHub repository for the 20-column journal contract.
 
 program define surveymap, rclass
     version 16
@@ -926,7 +926,7 @@ program define surveymap, rclass
             forvalues i = 1/`nr' {
                 * value comparisons and text go through the matrix element,
                 * never a macro copy: a macro keeps 16 digits and a float
-                * code like .1 needs 17 to round-trip (TRAPS 34)
+                * code like .1 needs 17 to round-trip
                 local vtxt = strofreal(`RR'[`i', 1], "%12.0g")
                 local dec ""
                 if `"`rvl'"' != "" & `RR'[`i', 1] == int(`RR'[`i', 1]) ///

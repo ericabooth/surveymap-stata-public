@@ -18,7 +18,7 @@
 *! of every column, so each column adds back to the scope count.  That
 *! invariant is asserted here, not assumed.
 *!
-*! The journal gains three classes (JOURNAL_SCHEMA.md):
+*! The journal gains three classes (the journal schema):
 *!     pnode  one block: var, position, value (or ~o / ~m), vallabel,
 *!            gate = slot 1..k+2, n_asked = n, pct_answered = share of scope
 *!     pflow  one ribbon: var/value/vallabel = from, gatevar/gated_by = to,
@@ -180,7 +180,7 @@ program define _sm_paths, rclass
             if `rk`i'' > `top' continue
             * compare against the matrix element, never a macro copy of it:
             * a macro keeps 16 digits and a float code like .1 needs 17 to
-            * round-trip, so the macro copy matches nobody (TRAPS 34)
+            * round-trip, so the macro copy matches nobody
             frame _smpwork: quietly replace _smS`t' = `rk`i'' if `v' == `RR'[`i', 1]
             local vtxt = strofreal(`RR'[`i', 1], "%12.0g")
             local key_`t'_`rk`i'' "`vtxt'"

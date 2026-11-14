@@ -248,6 +248,7 @@ The receipt and the journal's {cmd:pct_answered} both divide by the respondents
 in scope, 1,200 in this example, so {cmd:q6_whovote} shows 48.2 percent of all 1,200. Of the 600 people it was put in front of, 578 answered, which is 96.3 percent. Both numbers are true and they answer different questions, so say which one you mean. When you want the second, compute it from the journal, which has no column for it:{p_end}
 
 {phang2}{cmd:. // answered as a share of those the item was shown to}{p_end}
+{phang2}{cmd:. import delimited using survey_journal.tsv, delimiter(tab) clear}{p_end}
 {phang2}{cmd:. generate double shown = n_asked - n_sysmiss}{p_end}
 {phang2}{cmd:. generate double pct_of_shown = 100 * n_answered / shown}{p_end}
 
@@ -745,8 +746,8 @@ so a forty-node map does not turn into forty tab stops.{p_end}
 The page has no height cap and the diagram scrolls sideways, because a survey is
 wider than it is tall. Use {opt embed} to get a fragment for a report page
 rather than a whole document: scoped styles, no element selectors, and a bounded
-box, so dropping it into your page cannot restyle the page. The repository
-includes the check that proves it,
+box, so dropping it into your page cannot restyle the page. The package's GitHub
+repository includes the check that proves it,
 {cmd:tests/embedcheck/check_embed_scoping.py}, which fails any fragment
 carrying an unscoped selector, a script, or a page wrapper.{p_end}
 
@@ -821,8 +822,9 @@ installed.{p_end}
 
 {pstd}
 {bf:Flow columns in the codebook.} {cmd:datadictionary}'s {opt flow()} option
-reads a surveymap journal and adds {cmd:pct_answered_sm} and {cmd:skipped_by_sm}
-to its Variables sheet and its saved dataset, matched on variable name:{p_end}
+(datadictionary 1.0.1 or later) reads a surveymap journal and adds
+{cmd:pct_answered_sm} and {cmd:skipped_by_sm} to its Variables sheet and its saved
+dataset, matched on variable name:{p_end}
 
 {phang2}{cmd:. surveymap, branch(party) out(flow.tsv) replace}{p_end}
 {phang2}{cmd:. datadictionary, excel(codebook.xlsx) flow(flow.tsv) replace}{p_end}
@@ -1046,7 +1048,7 @@ population subgroup.{p_end}
 {phang2}{cmd:. surveymap draw, saving(flow_frag.html) embed replace}{p_end}
 {phang2}{cmd:. surveymap draw, export(mermaid) saving(flow) replace}{p_end}
 
-{pstd}{bf:A figure for a paper or a slide}{p_end}
+{pstd}{bf:A figure for a paper or a slide} (the {cmd:figures/} folder must already exist){p_end}
 {phang2}{cmd:. surveymap draw, export(png) saving(figures/flow) replace}{p_end}
 
 {pstd}{bf:The same map down a page, for a report or a README}{p_end}

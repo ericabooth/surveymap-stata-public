@@ -8,7 +8,7 @@
 *!   stub.mmd   the bare mermaid source
 *!   stub.md    the same wrapped in a ```mermaid fence with a title line
 *!
-*! conventions (JOURNAL_SCHEMA.md): items are nodes in position order,
+*! conventions (the journal schema): items are nodes in position order,
 *! n<pos>[qname<br/>n (pct%)]; a gate fans out one edge per lane (kept
 *! categories + other + noanswer, from the journal as given), labeled with
 *! the category label and its n; lane cells are nodes n<pos>v<lane>; a cell
@@ -54,7 +54,7 @@ program define _sm_rendertext
         capture confirm variable gatevar
         if `badc' | _rc {
             display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see JOURNAL_SCHEMA.md)"
+                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///
@@ -64,7 +64,7 @@ program define _sm_rendertext
             if _rc quietly generate str1 `v' = "."
             quietly replace `v' = "." if `v' == ""
         }
-        * neutralize before any value passes through a macro (TRAPS 1):
+        * neutralize before any value passes through a macro:
         * backtick and double quote become apostrophes (mermaid labels must
         * not carry double quotes), dollar becomes a placeholder swapped back
         * at write time, "<" would read as an html tag and gets mermaid's own
@@ -517,7 +517,7 @@ program define _sm_rendertext
                 (" marks a warning.") _n _n
             file write `fh' ("*`prov'*") _n _n
             * fence backticks are written with char(96): a backtick held in
-            * a macro is re-scanned by the macro expander (TRAPS 8)
+            * a macro is re-scanned by the macro expander
             file write `fh' (char(96) + char(96) + char(96) + "mermaid") _n
         }
         * theme "base" plus explicit theme variables, so the diagram looks

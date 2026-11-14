@@ -2,7 +2,7 @@
 *! _sm_jprune -- apply the prune rules to a surveymap journal before a
 *! reader (receipt, HTML map, mermaid, Excel) sees it.
 *!
-*! The journal keeps EVERY category of every gate (proto/JOURNAL_SCHEMA.md);
+*! The journal keeps EVERY category of every gate (proto/JOURNAL_SCHEMA.md in the GitHub repository);
 *! pruning is a read-time decision, so prune()/minn()/maxcats() can change at
 *! draw or export time without a rescan -- the same architecture as
 *! mergemap's draw-time cuts.  Rules, applied per gate:

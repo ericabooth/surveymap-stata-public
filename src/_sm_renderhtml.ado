@@ -87,11 +87,11 @@ program define _sm_renderhtml
         capture confirm variable gatevar
         if `badc' | _rc {
             display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see JOURNAL_SCHEMA.md)"
+                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
             exit 459
         }
         * required core, read BY NAME; tolerate absent columns and unknown
-        * trailing columns (JOURNAL_SCHEMA.md)
+        * trailing columns (see the journal schema)
         foreach v in seq class var position vallabel value gatevar n_asked ///
             n_answered n_nonresp n_sysmiss pct_answered rate status gate  ///
             gated_by pooled type severity flags {
@@ -100,7 +100,7 @@ program define _sm_renderhtml
             quietly replace `v' = "." if `v' == ""
         }
         * neutralize macro-hostile and XML-special chars IN THE DATA before
-        * any value passes through a macro (TRAPS 1): backtick contents are
+        * any value passes through a macro: backtick contents are
         * re-expanded on macro dereference; & < > break XML; a double quote
         * can close a compound quote early
         foreach v in class var vallabel value gatevar status gate gated_by ///
