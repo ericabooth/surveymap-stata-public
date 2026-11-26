@@ -26,6 +26,12 @@ The first command reads the data in memory and prints a receipt; the second open
 `surveymap` is self-contained: the commands and the help file, with no external Stata dependencies, no Python, and nothing to download at run time.
 
 ```stata
+ssc install surveymap
+```
+
+To install the development version from this repository instead:
+
+```stata
 net install surveymap, from("https://raw.githubusercontent.com/ericabooth/surveymap-stata-public/main/") replace force
 discard
 which surveymap
