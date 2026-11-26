@@ -1,4 +1,4 @@
-*! version 0.8.4  09nov2026  Eric Booth
+*! version 0.8.5  26nov2026  Eric Booth
 *! _sm_renderband -- the status band chart (chronogram) of a surveymap journal.
 *!
 *! One thin column per item, in questionnaire order, each split into answered

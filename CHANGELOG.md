@@ -2,6 +2,20 @@
 
 All notable changes to surveymap. Dates are the day the work landed locally.
 
+## 0.8.5 - 2026-11-26
+
+### Fixed
+
+- **The "!! nonresp" flag no longer sits on the count in a PNG/SVG flow map.**
+  `surveymap draw, export(png)` placed the flag 0.6 units above the bottom of
+  a 3.2-unit box, on top of the "answered (percent)" line. The flag is now
+  drawn just below its box, and the figure keeps room for it above the
+  provenance line.
+- **A long name line stays inside its box.** The variable name and its label
+  share one line; a pair such as "hh_income · Household income" ran past the
+  right edge. Boxes are a little wider (10 units, from 9) and the label is
+  shortened with a middle "~" only when the pair would still overflow.
+
 ## 0.8.4 - 2026-11-09
 
 ### Fixed
