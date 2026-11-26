@@ -15,6 +15,9 @@ All notable changes to surveymap. Dates are the day the work landed locally.
   share one line; a pair such as "hh_income · Household income" ran past the
   right edge. Boxes are a little wider (10 units, from 9) and the label is
   shortened with a middle "~" only when the pair would still overflow.
+- **The band chart's default note names the journal by its file name.** Since
+  0.8.4 the remembered journal is an absolute path, so a bare `surveymap band`
+  printed the whole folder path in the note, where it ran off the figure.
 
 ## 0.8.4 - 2026-11-09
 
