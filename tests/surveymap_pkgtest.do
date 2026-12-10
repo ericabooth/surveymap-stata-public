@@ -692,7 +692,7 @@ else {
     }
     frame drop _t14
     sm_assert `=(`rc1' == 0)' "the datadictionary Variables sheet survives sheetreplace"
-    sm_assert `=(`rc2' == 0)' "the sm_items sheet sits in the same workbook"
+    sm_assert `=(`rc2' == 0)' "the sm_items sheet is in the same workbook"
     * a dictionary() target that does not exist is a clear file-not-found
     capture noisily surveymap export j14.tsv, dictionary(no_such_workbook.xlsx)
     sm_assert `=(_rc == 601)' "a missing dictionary() workbook is refused with r(601)"
@@ -879,7 +879,7 @@ capture sm_fcount fr18.html "<body"
 sm_assert `=(`d' == 0 & r(n) == 0)' "the fragment is a fragment, not a page"
 * the vendored checker agrees, and it is the one the gallery and CI would run
 capture confirm file ../embedcheck/check_embed_scoping.py
-sm_assert `=(_rc == 0)' "the scoping checker ships with the package"
+sm_assert `=(_rc == 0)' "the package includes the scoping checker"
 
 * ============================================================================
 sm_block 19 "vertical layout"
@@ -1252,7 +1252,7 @@ sm_assert `=(_rc == 0)' "a vertical HTML map draws a derived gate"
 * ============================================================================
 sm_block 22 "conservation, and the map as text"
 * ============================================================================
-* Every respondent in scope lands in exactly one of answered, declined or not
+* Every respondent in scope is counted in exactly one of answered, declined or not
 * shown at every single item.  That is the arithmetic the whole map rests on,
 * so the scan checks it rather than assuming it: a slip here would draw a
 * picture that looks right and is not.
@@ -1292,7 +1292,7 @@ capture noisily surveymap [pweight=w22], out(j22w.tsv) noreceipt replace
 sm_assert `=(_rc == 0)' "a weighted scan runs"
 sm_assert `=(r(N_unbalanced) == 0)' "weighting does not disturb the unweighted counts"
 
-* ---- the map ships its own numbers as text ----
+* ---- the map includes its own numbers as text ----
 * A diagram is not readable by everyone, and the honest fallback for a figure
 * built from a table is that table.
 capture noisily surveymap draw j22.tsv, export(html) saving(h22.html) replace

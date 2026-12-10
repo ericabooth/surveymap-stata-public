@@ -131,7 +131,7 @@ opens in any browser with no internet connection.{p_end}
 {synopt :{opt band}}the band chart: one column per item, for a long instrument{p_end}
 {synopt :{opt export}}the tracker: {cmd:.xlsx}, {cmd:.dta}, or {cmd:.csv}{p_end}
 {synopt :{opt receipt}}reprint the receipt from a saved journal{p_end}
-{synopt :{opt clear}}empty {cmd:$SM_LASTJ}, the remembered journal path; the next {cmd:draw} then needs a filename unless {cmd:survey_journal.tsv} sits in the working directory; no file on disk is touched{p_end}
+{synopt :{opt clear}}empty {cmd:$SM_LASTJ}, the remembered journal path; the next {cmd:draw} then needs a filename unless {cmd:survey_journal.tsv} is in the working directory; no file on disk is touched{p_end}
 {synoptline}
 {p2colreset}{...}
 
@@ -177,7 +177,7 @@ event. Everything else you get comes from that journal: the receipt, the map, th
 A survey with little skip logic draws as a single line of boxes, which answers who was asked what and nothing else. The starting points below turn that line into paths a reader can follow, and they combine freely.{p_end}
 
 {pstd}
-{bf:The response braid.} {cmd:surveymap paths} follows the answers instead of the routing. Every item in the list becomes a column, and each of its {opt top(#)} most common answers becomes a block. A ribbon between two blocks carries the respondents who gave both answers on consecutive items, so the survey reads left to right as a braid that splits and merges at every item. The remaining answers pool into {bf:other answers}, and {bf:no answer recorded} contains everyone with nothing on the item, including anyone the routing steered past it. Every respondent in scope sits in exactly one block of every column, so each column adds back to the sample. Under the figure, a table of the ten most common complete paths, end to end. See {help surveymap##paths:The paths subcommand}.{p_end}
+{bf:The response braid.} {cmd:surveymap paths} follows the answers instead of the routing. Every item in the list becomes a column, and each of its {opt top(#)} most common answers becomes a block. A ribbon between two blocks shows the respondents who gave both answers on consecutive items, so the survey reads left to right as a braid that splits and merges at every item. The remaining answers pool into {bf:other answers}, and {bf:no answer recorded} contains everyone with nothing on the item, including anyone the routing steered past it. Every respondent in scope sits in exactly one block of every column, so each column adds back to the sample. Under the figure, a table of the ten most common complete paths, end to end. See {help surveymap##paths:The paths subcommand}.{p_end}
 
 {phang2}{cmd:. surveymap paths d3a q1 q2 q3, top(3) out(flows.tsv) saving(flows.html)}{p_end}
 
@@ -417,7 +417,7 @@ number in a receipt is something the reader has to go looking for, so
 The two marks answer different questions. {cmd:!?} means the questionnaire and
 the file disagree about who was asked. {cmd:!!} means the declines on an item come
 to more than 5 percent of the respondents in scope. A journal written without {opt verify()}
-carries no {cmd:!?} at all and draws exactly as it did before.{p_end}
+contains no {cmd:!?} at all and draws exactly as it did before.{p_end}
 
 {pstd}
 Run it the other way round on a new delivery, where you have the file before
@@ -575,7 +575,7 @@ measured, and response data cannot settle that. Groves and Peytcheva's (2008)
 meta-analysis of 59 nonresponse bias studies found the nonresponse rate is by
 itself a poor predictor of nonresponse bias, and Groves (2006) put the variance
 in bias it explains at about 11 percent. So "this item lost 220 of the people it
-was asked, and they sit in the high-decline lane" is a finding you can publish;
+was asked, and they are in the high-decline lane" is a finding you can publish;
 "this item is biased" is not.{p_end}
 
 {pstd}
@@ -722,7 +722,7 @@ Choose vertical for a report or a README, because a page scrolls downward and a
 long instrument is taller than any screen is wide. Choose the horizontal default
 for a slide or a wide monitor. A vertical mermaid map puts each lane in a
 labelled {cmd:subgraph}, so a reader sees the grouping drawn rather than
-inferring it from where the boxes sit. Both layouts read the same journal, so
+inferring it from where the boxes are placed. Both layouts read the same journal, so
 write one of each without rescanning:{p_end}
 
 {phang2}{cmd:. surveymap draw, layout(vertical) saving(flow_tall.html) replace}{p_end}
@@ -957,10 +957,10 @@ Force {opt bar} above 60 items when you need columns a reader can count and can 
 Writes a 600-person survey and its journal into {cmd:./surveymap_demo}, prints
 the receipt, and offers the drawing commands as clickable links. Name a folder
 as {it:foldername} or in {opt folder()} to put it somewhere else (in double
-quotes when the name holds a space: {cmd:surveymap demo "my demo"}), and add
+quotes when the name contains a space: {cmd:surveymap demo "my demo"}), and add
 {opt replace} to reuse a folder you have already written to. It leaves the data
 in memory alone.{p_end}
-{pstd}{bf:A worked response braid, on data Stata ships}{p_end}
+{pstd}{bf:A worked response braid, on data that come with Stata}{p_end}
 
 {pstd}
 The lines below run as typed on the {cmd:nlsw88} practice data, so you can follow along by clicking them. Load the data and draw three items as a braid, keeping each item's two most common answers:{p_end}

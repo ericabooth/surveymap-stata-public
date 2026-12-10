@@ -383,7 +383,7 @@ program define _sm_renderflow, sclass
 
     file write `h' `"<div class="sm-wrap">"' _n
     file write `h' `"<svg class="sm-svg" viewBox="0 0 `W' `H'" width="`W'" height="`H'" xmlns="http://www.w3.org/2000/svg" role="img">"' _n
-    file write `h' `"<desc>Response-flow map of `K' survey items for `Nfmt' respondents. Each item is a column of blocks, one per common answer plus other answers and no answer. Ribbons between columns carry the respondents who gave both answers.</desc>"' _n
+    file write `h' `"<desc>Response-flow map of `K' survey items for `Nfmt' respondents. Each item is a column of blocks, one per common answer plus other answers and no answer. Ribbons between columns show the respondents who gave both answers.</desc>"' _n
 
     * ---- ribbons first, so bars and labels overprint them ----------------
     * Each bar edge is partitioned exactly: outgoing ribbons in to-slot
@@ -615,7 +615,7 @@ program define _sm_renderflow, sclass
     }
     file write `h' `"<li>Start at the left. The first column is <b>`v1'</b>. The column stacks all `Nfmt' respondents: each colored block is one answer, its label gives the share who gave it, and the top block here is <b>`d11'</b> at `p11'%.`greysent'</li>"' _n
     file write `h' `"<li>Follow a ribbon to the right. A ribbon connects an answer on one item to an answer on the next, and its thickness is the number of people who gave both. Hovering a ribbon shows the exact count. Where a block fans out into several ribbons, the sample is splitting. Where ribbons converge on one block, paths are merging.</li>"' _n
-    file write `h' `"<li>Blocks labelled <i>other answers</i> pool everything past the `topk' most common. Nothing is dropped: every respondent sits in exactly one block of every column, so each column adds back to `Nfmt'.</li>"' _n
+    file write `h' `"<li>Blocks labelled <i>other answers</i> pool everything past the `topk' most common. Nothing is dropped: every respondent is in exactly one block of every column, so each column adds back to `Nfmt'.</li>"' _n
     if "`NPATH'" != "" {
         file write `h' `"<li>Each line of the table under the figure is one complete path from the first item to the last, with the number and share of respondents who took exactly that path. The ribbons above join two items at a time. The table lines run the whole way across.</li>"' _n
     }

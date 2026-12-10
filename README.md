@@ -38,7 +38,7 @@ which surveymap
 help surveymap
 ```
 
-The package ships `surveymap.pkg` and `stata.toc`, so Stata's installer picks up every file in one call; no manual `adopath` step is needed.
+The package includes `surveymap.pkg` and `stata.toc`, so Stata's installer picks up every file in one call; no manual `adopath` step is needed.
 
 Requires Stata 16 or later (the frames era). The map it writes is a self-contained HTML page that opens with no internet connection and runs no JavaScript.
 
@@ -72,19 +72,19 @@ Wherever the labels below appear, in the receipt, the tracker, and the maps, the
 | **declined** | extended missing (`.a` to `.z`: don't know, refused), or any code you list in `nonresponse()` |
 | **not shown** | system missing (`.`), which is what skip logic produces |
 
-**The arithmetic is checked, not assumed.** Every respondent in scope lands in exactly one of answered, declined or not shown at every item, so those three counts have to add to the sample on every row. The scan checks it and the receipt reports it, because a map whose arithmetic is wrong looks exactly like one whose arithmetic is right. `r(N_unbalanced)` is the number of items that failed, and the journal records the verdict so a reader coming to the file later can see the check was run.
+**The arithmetic is checked, not assumed.** Every respondent in scope is counted in exactly one of answered, declined or not shown at every item, so those three counts have to add to the sample on every row. The scan checks it and the receipt reports it, because a map whose arithmetic is wrong looks exactly like one whose arithmetic is right. `r(N_unbalanced)` is the number of items that failed, and the journal records the verdict so a reader coming to the file later can see the check was run.
 
 ## Where to start a map
 
 A survey with little skip logic draws as a single line of boxes, which answers who was asked what and nothing else. The starting points below turn that line into paths a reader can follow, and they combine freely.
 
-**The response braid.** `surveymap paths` follows the answers instead of the routing: every item becomes a column, each of its `top(k)` most common answers a block, and a ribbon between two blocks carries the respondents who gave both answers on consecutive items. The remainder pools into *other answers*, and *no answer recorded* contains everyone with nothing on the item. Every respondent in scope sits in exactly one block of every column, so each column adds back to the sample; the battery asserts it. Under the figure, a visible table of the largest item-to-item flows, then the ten most common complete paths end to end. The page states its own caveats: when half or more of the interviews follow a unique route, it says so and points the reader at the ribbons, and a `highlight(paths #)` that covers only a sliver of the sample says that too.
+**The response braid.** `surveymap paths` follows the answers instead of the routing: every item becomes a column, each of its `top(k)` most common answers a block, and a ribbon between two blocks shows the respondents who gave both answers on consecutive items. The remainder pools into *other answers*, and *no answer recorded* contains everyone with nothing on the item. Every respondent in scope is in exactly one block of every column, so each column adds back to the sample; the battery asserts it. Under the figure, a visible table of the largest item-to-item flows, then the ten most common complete paths end to end. The page states its own caveats: when half or more of the interviews follow a unique route, it says so and points the reader at the ribbons, and a `highlight(paths #)` that covers only a sliver of the sample says that too.
 
 <img width="900" alt="surveymap paths response braid" src="images/surveymap_paths.png" />
 
 *The gallery's fake 1,200-person poll as a braid: consent, party, turnout, approval. The grey blocks are pooled and missing answers; the table under the figure names the most common complete paths.*
 
-The example below runs as typed on data Stata ships:
+The example below runs as typed on data that come with Stata:
 
 ```stata
 sysuse nlsw88, clear
@@ -120,7 +120,7 @@ surveymap paths q1 q2 q3 if inlist(party, 2, 3) & age > 40
 surveymap, profile(declined)
 ```
 
-Every HTML page carries **How to read this map, step by step**, generated with the survey's own item and gate names, plus the full record as a table.
+Every HTML page includes **How to read this map, step by step**, generated with the survey's own item and gate names, plus the full record as a table.
 
 ## Pointing it at a real survey file
 
@@ -175,7 +175,7 @@ surveymap, branch(party, voted)             // two gates, every category of each
 
 Lanes always partition the sample: the categories you kept, one **other** lane for the rest, one **no answer** lane for people who left the gate blank. Their counts sum to the number of respondents in scope, so nobody is lost and nobody is double counted. The battery asserts this on every gate.
 
-The lanes open where the gate's questions are, not necessarily in the next column. A party question asked early can decide primary-turnout questions much later, and the lanes belong where those questions sit; the map heads each block with **split by party** so you always know which question opened it.
+The lanes open where the gate's questions are, not necessarily in the next column. A party question asked early can decide primary-turnout questions much later, and the lanes belong where those questions are; the map heads each block with **split by party** so you always know which question opened it.
 
 **Gating on a continuous item.** Age in years has too many values to be a lane, so you say where to cut it:
 
@@ -329,13 +329,13 @@ surveymap draw, layout(vertical) saving(flow_tall.html) replace
 surveymap draw, export(mermaid) layout(vertical) saving(flow_tall) replace
 ```
 
-Use it when the map is going into a report or a README, because a page scrolls down and a long instrument is taller than any screen is wide. The horizontal default suits a slide and a wide monitor. In mermaid the vertical map draws each lane as a labelled `subgraph`, so the grouping is drawn rather than inferred from where the boxes sit. Both layouts read the same journal, so you can write one of each without rescanning.
+Use it when the map is going into a report or a README, because a page scrolls down and a long instrument is taller than any screen is wide. The horizontal default suits a slide and a wide monitor. In mermaid the vertical map draws each lane as a labelled `subgraph`, so the grouping is drawn rather than inferred from where the boxes are placed. Both layouts read the same journal, so you can write one of each without rescanning.
 
-**Where the lanes land.** A mermaid file declares the lanes lane 1 first, but which order they are *drawn* in belongs to whichever mermaid renders it, and renderers disagree: mermaid-cli and GitHub lay the same file out in opposite orders. Every lane is therefore labelled with the answer that opened it, and nothing depends on where it sits. When the order has to be guaranteed, as it does for a banded gate whose lanes run low to high, use the HTML map or the `export(png)` figure, which are laid out here rather than by a third party.
+**Where the lanes are drawn.** A mermaid file declares the lanes lane 1 first, but which order they are *drawn* in belongs to whichever mermaid renders it, and renderers disagree: mermaid-cli and GitHub lay the same file out in opposite orders. Every lane is therefore labelled with the answer that opened it, and nothing depends on where it is drawn. When the order has to be guaranteed, as it does for a banded gate whose lanes run low to high, use the HTML map or the `export(png)` figure, which are laid out here rather than by a third party.
 
-**The same numbers, as text.** Under the figure the page carries a `<details>` block holding the whole map as a table: one row per item, with answered, declined, not shown, and what routed it. A diagram is not readable by everyone, and the honest fallback for a figure built from a table is that table rather than a sentence describing it. The figure is marked `role="img"`, points at its own title and description, and is taken out of the keyboard tab order so a forty-node map does not become forty tab stops.
+**The same numbers, as text.** Under the figure the page includes a `<details>` block that contains the whole map as a table: one row per item, with answered, declined, not shown, and what routed it. A diagram is not readable by everyone, and the honest fallback for a figure built from a table is that table rather than a sentence describing it. The figure is marked `role="img"`, points at its own title and description, and is taken out of the keyboard tab order so a forty-node map does not become forty tab stops.
 
-The page has no height cap and scrolls sideways, because a survey is wider than it is tall. The `embed` fragment is scoped so it cannot restyle the page you drop it into, and the package ships the check that proves it (`tests/embedcheck/check_embed_scoping.py`), which refuses a fragment carrying an unscoped selector, a script, or a page wrapper.
+The page has no height cap and scrolls sideways, because a survey is wider than it is tall. The `embed` fragment is scoped so it cannot restyle the page you drop it into, and the package includes the check that proves it (`tests/embedcheck/check_embed_scoping.py`), which refuses a fragment carrying an unscoped selector, a script, or a page wrapper.
 
 `export(png)` and `export(svg)` draw the same figure through Stata's own graph engine, for a paper or a slide; asking for either writes both.
 
@@ -388,7 +388,7 @@ datadictionary, excel(codebook.xlsx) replace
 surveymap export, dictionary(codebook.xlsx)
 ```
 
-leaves every sheet `datadictionary` wrote untouched and adds the three `sm_` sheets beside them. One workbook then holds the item definitions, the response distributions, the label history, and the flow.
+leaves every sheet `datadictionary` wrote untouched and adds the three `sm_` sheets beside them. One workbook then contains the item definitions, the response distributions, the label history, and the flow.
 
 ## Commands
 
@@ -407,7 +407,7 @@ A varlist chooses which items to map; the columns keep their dataset order eithe
 
 ### Stored results
 
-| result | what it holds |
+| result | what it contains |
 |---|---|
 | `r(N)`, `r(K_items)`, `r(N_gates)` | respondents in scope, items mapped, gates drawn |
 | `r(N_unbalanced)` | items whose three counts do not add to the sample; assert this is 0 |
