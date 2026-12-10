@@ -1923,6 +1923,71 @@ capture confirm file own27m.mmd
 sm_assert `=(_rc != 0)' "and the refusal leaves no stray .mmd"
 cd ..
 
+* ============================================================================
+sm_block 28 "printed messages fit in 79 columns"
+* ============================================================================
+* REGRESSION: 0.8.5. The receipt legend's first line was 81 characters, so at
+* the default line size Stata broke it as "nonresponse cod" / "e.".  The
+* summaries are logged at linesize 79 (the batch default) and every output
+* line must arrive whole: a "> " line that does not follow a command echo is
+* Stata wrapping output.  Commands below stay under 77 characters so their
+* own echo never wraps.
+capture mkdir b28
+cd b28
+capture use ../fake_a.dta, clear
+local ls28 = c(linesize)
+set linesize 79
+capture log close sm28
+quietly log using b28.log, text replace name(sm28)
+capture noisily surveymap, branch(q3_party) out(j28.tsv) replace
+capture copy j28.tsv wave3_followup_journal_with_a_long_name.tsv, replace
+capture noisily surveymap receipt wave3_followup_journal_with_a_long_name.tsv
+cap noi surveymap paths q1_consent q3_party, out(p28.tsv) nodraw replace
+capture noisily surveymap export j28.tsv, saving(t28.xlsx) replace
+cap noi surveymap draw j28.tsv, export(mermaid) saving(m28) prune(10) replace
+capture noisily surveymap export j28.tsv, dictionary(none.xlsx) format(csv)
+capture noisily surveymap q1_consent q2_age, branch(q3_party) noreceipt
+quietly log close sm28
+set linesize `ls28'
+tempname fh28
+local wraps = 0
+local prevcmd = 0
+local started = 0
+local hsplit = 0
+file open `fh28' using b28.log, read text
+file read `fh28' line
+while r(eof) == 0 {
+    local lead = substr(`"`macval(line)'"', 1, 2)
+    if "`lead'" == ". " local started = 1
+    if strtrim(`"`macval(line)'"') == ///
+        "surveymap receipt: wave3_followup_journal_with_a_long_name.tsv" {
+        local hsplit = 1
+    }
+    if `started' {
+        if "`lead'" == "> " {
+            if !`prevcmd' local ++wraps
+        }
+        else local prevcmd = ("`lead'" == ". ")
+    }
+    file read `fh28' line
+}
+file close `fh28'
+sm_assert `=(`wraps' == 0)' "no printed line wraps at linesize 79"
+capture sm_fcount b28.log "answered = a real answer."
+sm_assert `=(r(n) >= 2)' "the receipt legend defines answered on a line of its own"
+capture sm_fcount b28.log "declined = don"
+sm_assert `=(r(n) >= 2)' "and declined on the next"
+capture sm_fcount b28.log "not shown = system missing, which is what skip logic produces."
+sm_assert `=(r(n) >= 2)' "and not shown, in the help file's wording"
+capture sm_fcount b28.log "skip logic lands"
+sm_assert `=(r(n) == 0)' "the old wording is gone"
+sm_assert `=(`hsplit' == 1)' "a long journal name moves the receipt counts to their own line"
+capture sm_fcount b28.log " distinct full sequences"
+sm_assert `=(r(n) == 1)' "the paths summary prints the sequence count on its own line"
+capture sm_fcount b28.log "               from "
+sm_assert `=(r(n) == 1)' "the export summary prints the journal on its own line"
+cd ..
+
 * ---------------------------------------------------------------- summary ----
 display as text _n "{hline 78}"
 display as text "surveymap battery: " as result "$SM_PASS passed" as text ", " ///

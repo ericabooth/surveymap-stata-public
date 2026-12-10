@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_renderflow -- draw a paths journal (pnode/pflow/ppath rows) as a
 *! self-contained HTML page: one column per item, one block per common
 *! answer, ribbons between consecutive columns sized by the people who gave
@@ -37,8 +37,9 @@ program define _sm_renderflow, sclass
         local badc = _rc
         capture confirm variable gatevar
         if `badc' | _rc {
-            display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
+            display as error "`using' is not a surveymap journal"
+            display as error "    (no class/gatevar column; see proto/JOURNAL_SCHEMA.md"
+            display as error "    in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///
@@ -370,7 +371,8 @@ program define _sm_renderflow, sclass
         local hlnote ""
         if real(strtrim("`hlpct'")) < 5 {
             local hlnote " That is a small slice of the sample, so the fade mutes most of the braid; highlight(var = value) picks out one answer block instead."
-            di as txt "note: the highlighted paths cover only " as res strtrim("`hlpct'") "%" as txt " of the sample; consider highlight(var = value)"
+            di as txt "note: the highlighted paths cover only " as res strtrim("`hlpct'") "%" as txt " of the sample;"
+            di as txt "      consider highlight(var = value)"
         }
         file write `h' `"<p class="sm-cap"><b>highlighted:</b> `hlw' `=strtrim("`hlpct'")'% of respondents; every other ribbon is faded, and the picked paths print bold in the table below.`hlnote'</p>"' _n
     }

@@ -1,4 +1,4 @@
-*! version 0.5.0  27aug2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! Read a profile() spec: a respondent-level condition to split the map by.
 *!
 *! A branch() gate splits the map by an ANSWER, so the lanes say what
@@ -197,7 +197,8 @@ program define _sm_profile, sclass
             else                   capture numlist `"`inside'"', sort integer
             if _rc {
                 if "`kind'" == "share" {
-                    di as err `"profile(`rule'): the breaks must be percentages between 0 and 100, not "`inside'""'
+                    di as err `"profile(`rule'): the breaks must be percentages between 0 and 100,"'
+                    di as err `"    not "`inside'""'
                     di as err "    cut(10 25) means none to under 10%, 10 to under 25%, 25% and over"
                 }
                 else {

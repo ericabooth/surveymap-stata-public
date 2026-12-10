@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_renderband -- the status band chart (chronogram) of a surveymap journal.
 *!
 *! One thin column per item, in questionnaire order, each split into answered
@@ -236,9 +236,8 @@ program define _sm_renderband, rclass
     * default leaves Stata's own sizing alone and warns instead.
     if `scale' <= 0 local scale = 1
     if `ysize' < 3 & `scale' == 1 {
-        di as txt "smband: note -- at ysize(`ysize') Stata's default axis text" ///
-                  " is under 5pt at print size;"
-        di as txt "        raise ysize() or try scale(1.2)-scale(1.5)."
+        di as txt "smband: note -- at ysize(`ysize') Stata's default axis text is under"
+        di as txt "        5pt at print size; raise ysize() or try scale(1.2)-scale(1.5)."
     }
 
     * ---- discrete columns, or the same step function as a solid band ----
@@ -329,8 +328,8 @@ program define _sm_renderband, rclass
         if inlist("`sfx'", "png", "tif", "tiff", "gif", "jpg", "jpeg") ///
             local wopt "width(`widthpx')"
         graph export `"`saving'"', replace `wopt'
-        di as txt "smband: wrote " as res `"`saving'"' as txt               ///
-            " at xsize(`xsize') ysize(`ysize') in, scale(`scale') `wopt'"
+        di as txt "smband: wrote " as res `"`saving'"'
+        di as txt "        at xsize(`xsize') ysize(`ysize') in, scale(`scale') `wopt'"
     }
     return local xsize "`xsize'"
     return local ysize "`ysize'"

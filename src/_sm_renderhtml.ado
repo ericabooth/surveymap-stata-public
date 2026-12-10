@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_renderhtml -- render a surveymap journal (TSV, 20 columns) as HTML
 *! with one inline SVG flow map.
 *!
@@ -86,8 +86,9 @@ program define _sm_renderhtml
         local badc = _rc
         capture confirm variable gatevar
         if `badc' | _rc {
-            display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
+            display as error "`using' is not a surveymap journal"
+            display as error "    (no class/gatevar column; see proto/JOURNAL_SCHEMA.md"
+            display as error "    in the GitHub repository)"
             exit 459
         }
         * required core, read BY NAME; tolerate absent columns and unknown

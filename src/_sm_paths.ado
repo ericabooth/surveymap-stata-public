@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_paths -- the response-flow view behind -surveymap paths-.
 *!
 *! The flow map (surveymap scan + draw) follows the ROUTING: who was shown
@@ -216,7 +216,8 @@ program define _sm_paths, rclass
         }
         if `tot' != `N' {
             frame drop _smpwork
-            di as err "surveymap paths: internal error at `v': states hold `tot' of `N'"
+            di as err "surveymap paths: internal error at `v':"
+            di as err "    the states add to `tot', not `N'"
             di as err "    this is a bug in surveymap; please report it"
             exit 459
         }
@@ -355,8 +356,8 @@ program define _sm_paths, rclass
     return local journal `"`out'"'
 
     di as txt "surveymap paths: " as res `K' as txt " items, "              ///
-        as res `N' as txt " respondents in scope, "                          ///
-        as res `ndistinct' as txt " distinct full sequences"
+        as res `N' as txt " respondents in scope"
+    di as txt "    " as res `ndistinct' as txt " distinct full sequences"
     di as txt "    journal: " as res `"`out'"'
 
     * ---- draw ------------------------------------------------------------

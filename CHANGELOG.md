@@ -2,6 +2,41 @@
 
 All notable changes to surveymap. Dates are the day the work landed locally.
 
+## 0.8.6 - 2026-12-10
+
+### Fixed
+
+- **The receipt legend no longer wraps mid-word.** Its first line was 81
+  characters, so at Stata's default line size it broke as "nonresponse cod"
+  and "e.". The legend now prints one definition per line, and the "not
+  shown" line uses the wording of the help file and README:
+
+  ```
+  answered = a real answer.
+  declined = don't know, refused, or a nonresponse code.
+  not shown = system missing, which is what skip logic produces.
+  ```
+
+- **Other messages that could pass 79 columns now break between words.**
+  The `surveymap paths` summary prints the count of distinct sequences on a
+  line of its own. The `surveymap export` summary prints the journal, often
+  an absolute path, on its own "from" line. The receipt header and the fold
+  note of a draw switch to two lines only when a long journal name, a large
+  survey, or wider prune settings would otherwise wrap them, so the usual
+  one-line form is unchanged. The band chart's size note and its
+  "wrote" line, the note when `export(png)` falls back to SVG, the
+  small-slice note of `highlight(paths #)`, and these error messages are
+  split as well: `dictionary()` with `format()`, `profile()` breaks outside
+  0 to 100, a `branch()` gate that is not mapped, named twice, or a string
+  variable, a demo folder that contains other files, and a file that is not
+  a surveymap journal. The `*!` header lines that `which` prints past 79
+  columns, in surveymap.ado, _sm_jprune.ado, and _sm_rendertext.ado, are
+  rewrapped.
+- **Plainer verbs in a few messages.** The demo's folder check says the
+  folder "contains" other files, the `export(png)` notes say the HTML map
+  "shows the full record on hover" and that "the figure is in the SVG only",
+  and the paths internal-error message says the states "add to" a total.
+
 ## 0.8.5 - 2026-11-26
 
 ### Fixed

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.5  26nov2026  Eric Booth}{...}
+{* *! version 0.8.6  10dec2026  Eric Booth}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}

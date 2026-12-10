@@ -1,8 +1,9 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_rendertext -- emit a mermaid flowchart LR from a surveymap journal
 *! (TSV, 20 columns).
 *!
-*! syntax: _sm_rendertext using journal.tsv, saving(stub) [name(string) replace]
+*! syntax: _sm_rendertext using journal.tsv, saving(stub)
+*!             [name(string) replace]
 *!
 *! files written:
 *!   stub.mmd   the bare mermaid source
@@ -53,8 +54,9 @@ program define _sm_rendertext
         local badc = _rc
         capture confirm variable gatevar
         if `badc' | _rc {
-            display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
+            display as error "`using' is not a surveymap journal"
+            display as error "    (no class/gatevar column; see proto/JOURNAL_SCHEMA.md"
+            display as error "    in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///

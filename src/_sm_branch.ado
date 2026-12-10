@@ -1,4 +1,4 @@
-*! version 0.5.0  27aug2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_branch -- parse the branch() spec of -surveymap- into gates.
 *!
 *! Accepted forms, comma separated inside one branch():
@@ -159,9 +159,8 @@ program define _sm_branch, sclass
         if _rc {
             * a string gate would make one lane per distinct answer, which is
             * not a branch; say so and carry on with the other gates
-            di as txt "surveymap: branch(`gv') skipped, a string variable is " ///
-                "not a survey gate;"
-            di as txt "           recode it, or gate on the coded item"
+            di as txt "surveymap: branch(`gv') skipped, a string variable is not a"
+            di as txt "           survey gate; recode it, or gate on the coded item"
             local skip `"`skip'`=cond(`"`skip'"' == "", "", "; ")'`gv' (string)"'
             continue
         }
@@ -184,7 +183,8 @@ program define _sm_branch, sclass
             if "`nm'" == "`gv'" local dup = 1
         }
         if `dup' {
-            di as txt "surveymap: branch(`gv') named more than once; the first spec is used"
+            di as txt "surveymap: branch(`gv') named more than once;"
+            di as txt "           the first spec is used"
             continue
         }
 

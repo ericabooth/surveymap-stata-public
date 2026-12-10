@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_export -- the journal as a dataset or an Excel tracker.  Count and
 *! percentage columns arrive numeric; text columns stay text.  The xlsx form
 *! is the point: a three-sheet tracker (items, branch lanes, lane-by-item
@@ -53,7 +53,8 @@ program define _sm_export, rclass
         exit 198
     }
     if `"`dictionary'"' != "" & "`format'" != "xlsx" {
-        di as err "surveymap export: dictionary() writes xlsx sheets; format(`format') may not be combined with it"
+        di as err "surveymap export: dictionary() writes xlsx sheets,"
+        di as err "    so format(`format') may not be combined with it"
         exit 198
     }
 
@@ -281,7 +282,9 @@ program define _sm_export, rclass
     }
     frame drop _smexp
 
-    di as txt "surveymap export: `nitems' items from " as res `"`jfile'"'
+    * the journal is often an absolute path, so it gets a line of its own
+    di as txt "surveymap export: `nitems' items"
+    di as txt "               from " as res `"`jfile'"'
     di as txt "               to " as res `"`outfile'"'
     if "`format'" == "xlsx" {
         di as txt "               sheets: sm_items (`nitems'), sm_branches (`nbranch'), sm_flow (`ncell')"

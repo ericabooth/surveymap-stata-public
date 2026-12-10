@@ -1,4 +1,4 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! surveymap: map how respondents moved through a survey
 *!
 *! The data in memory are a survey: one row per respondent, one column per
@@ -15,7 +15,8 @@
 *! answer looks the same in the data.
 *!
 *! Subcommands: (bare) = scan, paths, draw, band, export, receipt, demo, clear.
-*! See proto/JOURNAL_SCHEMA.md in the GitHub repository for the 20-column journal contract.
+*! See proto/JOURNAL_SCHEMA.md in the GitHub repository for the 20-column
+*! journal contract.
 
 program define surveymap, rclass
     version 16
@@ -301,8 +302,8 @@ program define surveymap, rclass
         forvalues i = 1/`ngdecl' {
             local hit : list gv`i' in vlist
             if !`hit' {
-                di as err "branch(`gv`i''): that variable is not among the items being mapped"
-                di as err "    add it to the varlist, or drop it from branch()"
+                di as err "branch(`gv`i''): that variable is not among the items"
+                di as err "    being mapped; add it to the varlist, or drop it from branch()"
                 exit 198
             }
         }
@@ -1403,9 +1404,17 @@ program define _sm_receipt
 
     di as txt ""
     di as txt "{hline `ls'}"
-    di as txt "surveymap receipt: " as res "`jname'" as txt "   (`K' items, " ///
-        as res "`NN'" as txt " respondents, `NG' gate" ///
-        cond(`NG' == 1, "", "s") ")"
+    * the counts move to a line of their own when a long journal name or a
+    * large survey would push the header past the rule and wrap it
+    local rgs = cond(`NG' == 1, "", "s")
+    if strlen(`"surveymap receipt: `jname'   (`K' items, `NN' respondents, `NG' gate`rgs')"') <= `ls' {
+        di as txt "surveymap receipt: " as res "`jname'" as txt "   (`K' items, " ///
+            as res "`NN'" as txt " respondents, `NG' gate`rgs')"
+    }
+    else {
+        di as txt "surveymap receipt: " as res "`jname'"
+        di as txt "   (`K' items, " as res "`NN'" as txt " respondents, `NG' gate`rgs')"
+    }
     di as txt "{hline `ls'}"
     * the routing column starts later when a weighted share sits before it
     local gcol = cond(`haswt', 65, 58)
@@ -1461,9 +1470,9 @@ program define _sm_receipt
         }
     }
     di as txt "{hline `ls'}"
-    di as txt "answered = a real answer.  declined = don't know, refused, or a " ///
-        "nonresponse code."
-    di as txt "not shown = system missing, which is where skip logic lands."
+    di as txt "answered = a real answer."
+    di as txt "declined = don't know, refused, or a nonresponse code."
+    di as txt "not shown = system missing, which is what skip logic produces."
     * the audit, so a reader checks the arithmetic instead of trusting it
     local sfl ""
     capture frame _smrc: local sfl = flags[1]
@@ -1518,7 +1527,8 @@ program define _sm_demo
     if !_rc local exists = 1
     mata: st_local("dirthere", strofreal(direxists(st_local("d"))))
     if "`dirthere'" == "1" & !`exists' & "`replace'" == "" {
-        di as err `"surveymap demo: the folder `d' exists and holds files the demo did not write"'
+        di as err `"surveymap demo: the folder `d' already exists"'
+        di as err "    and contains files the demo did not write;"
         di as err "    name another folder, or specify replace"
         exit 602
     }

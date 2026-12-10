@@ -1,11 +1,12 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.6  10dec2026  Eric Booth
 *! _sm_jprune -- apply the prune rules to a surveymap journal before a
 *! reader (receipt, HTML map, mermaid, Excel) sees it.
 *!
-*! The journal keeps EVERY category of every gate (proto/JOURNAL_SCHEMA.md in the GitHub repository);
-*! pruning is a read-time decision, so prune()/minn()/maxcats() can change at
-*! draw or export time without a rescan -- the same architecture as
-*! mergemap's draw-time cuts.  Rules, applied per gate:
+*! The journal keeps EVERY category of every gate (proto/JOURNAL_SCHEMA.md
+*! in the GitHub repository); pruning is a read-time decision, so
+*! prune()/minn()/maxcats() can change at draw or export time without a
+*! rescan -- the same architecture as mergemap's draw-time cuts.  Rules,
+*! applied per gate:
 *!   keep a category when pct >= prune AND n >= minn;
 *!   keep at most maxcats categories (largest n first; ties by value order);
 *!   fold the rest into one "other" row (cat and cell rows aggregated,
@@ -222,7 +223,15 @@ program define _sm_jprune, sclass
     }
     frame drop _smpr
     local note "folded `nfold' small categories into other (prune `prune'%, minn `minn', maxcats `maxcats')"
-    if "`quietly'" == "" di as txt "surveymap: `note'"
+    * one line when it fits in 79 columns; past that the settings move to a
+    * second line rather than wrap mid-word
+    if "`quietly'" == "" {
+        if strlen("surveymap: `note'") <= 79 di as txt "surveymap: `note'"
+        else {
+            di as txt "surveymap: folded `nfold' small categories into other"
+            di as txt "    (prune `prune'%, minn `minn', maxcats `maxcats')"
+        }
+    }
     sreturn local jfile `"`jp'"'
     sreturn local note  `"`note'"'
     sreturn local n_folded = `nfold'
