@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! Read a profile() spec: a respondent-level condition to split the map by.
 *!
 *! A branch() gate splits the map by an ANSWER, so the lanes say what

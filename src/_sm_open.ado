@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_open -- open a file surveymap just wrote, using the operating system's
 *! own handler.  Called from the click-to-run link that -surveymap draw- prints
 *! after writing an HTML page.

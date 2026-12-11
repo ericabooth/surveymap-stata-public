@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderband -- the status band chart (chronogram) of a surveymap journal.
 *!
 *! One thin column per item, in questionnaire order, each split into answered
@@ -27,7 +27,33 @@ program define _sm_renderband, rclass
         NOTe(string) NAMEs(string) NNames(integer 6)                        ///
         XSIze(real 0) YSIze(real 0) EVery(integer 0) NAMEMax(integer 16)    ///
         BARwidth(real 0) AREA BAR AREAMin(integer 60) SCale(real 0)         ///
-        WIDthpx(integer 2400) NOLEGend NAme(string) REPLACE ]
+        WIDth(string) WIDTHPX(string) NOLEGend NAme(string) REPLACE ]
+
+    * ---- width() of a bitmap export -------------------------------------
+    * The pixel width of the file saving() writes when it is a bitmap
+    * (.png, .tif, .gif, .jpg).  widthpx() is the pre-0.8.7 spelling and is
+    * still accepted.  A bad value is an error before anything is drawn; a
+    * good one with no bitmap to write gets a note and is ignored.
+    if `"`width'"' == "" local width `"`widthpx'"'
+    local dot = strrpos(`"`saving'"', ".")
+    local sfx = ""
+    if `dot' > 0 local sfx = lower(substr(`"`saving'"', `dot'+1, .))
+    local isbit = inlist("`sfx'", "png", "tif", "tiff", "gif", "jpg", "jpeg")
+    if `"`width'"' != "" {
+        local wv = real(strtrim(`"`width'"'))
+        if missing(`wv') | `wv' != floor(`wv') | `wv' < 400 | `wv' > 8000 {
+            di as err "surveymap band: width() must be a whole number of pixels"
+            di as err `"    from 400 to 8000, such as width(3000); you gave width(`width')"'
+            exit 198
+        }
+        local widthpx = strtrim(string(`wv', "%9.0f"))
+        if !`isbit' {
+            di as txt "surveymap band: width() sets the pixel width of a bitmap that"
+            di as txt "    saving() writes (.png, .tif, .gif, .jpg); this call writes"
+            di as txt "    none, so width() is ignored"
+        }
+    }
+    else local widthpx 2400
 
     * every other surveymap subcommand takes replace, so this one does
     * too.  graph export overwrites either way; without the option the
@@ -321,12 +347,8 @@ program define _sm_renderband, rclass
         xsize(`xsize') ysize(`ysize') scale(`scale') `gname'
 
     if `"`saving'"' != "" {
-        local dot = strrpos(`"`saving'"', ".")
-        local sfx = ""
-        if `dot' > 0 local sfx = lower(substr(`"`saving'"', `dot'+1, .))
         local wopt ""
-        if inlist("`sfx'", "png", "tif", "tiff", "gif", "jpg", "jpeg") ///
-            local wopt "width(`widthpx')"
+        if `isbit' local wopt "width(`widthpx')"
         graph export `"`saving'"', replace `wopt'
         di as txt "smband: wrote " as res `"`saving'"'
         di as txt "        at xsize(`xsize') ysize(`ysize') in, scale(`scale') `wopt'"

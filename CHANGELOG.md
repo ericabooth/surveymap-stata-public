@@ -2,6 +2,31 @@
 
 All notable changes to surveymap. Dates are the day the work landed locally.
 
+## 0.8.7 - 2026-12-11
+
+### Added
+
+- **`width(#)` sets the pixel width of the PNG.** `surveymap draw,
+  export(png)` wrote every PNG 2000 pixels wide. `width(#)` now sets the
+  width, a whole number from 400 to 8000; without it the PNG is still 2000
+  pixels wide. It applies to `export(png)` and to `export(svg)`, which
+  writes the PNG alongside the SVG, and to the macOS fallback that rebuilds
+  the PNG from a PDF. With `export(html)` or `export(mermaid)` no PNG is
+  written, so `draw` prints a note and ignores it.
+- **`surveymap band` takes the same `width(#)`.** A band chart saved as
+  `.png`, `.tif`, `.gif` or `.jpg` is still 2400 pixels wide by default.
+  With a vector file such as `.svg` or `.pdf`, `band` prints a note and
+  ignores `width()`. The undocumented `widthpx()` spelling still works.
+- A value outside 400 to 8000, or one that is not a whole number, stops
+  `draw` or `band` with r(198) before any file is written, whatever the
+  export.
+
+### Tests
+
+- Battery block 29 reads each PNG's width from its header: 2000 and 2400
+  pixels without `width()`, 3000 with `width(3000)`, and r(198) for bad
+  values. The battery passes 441 of 441 checks on Stata 16.1 and 19.5.
+
 ## 0.8.6 - 2026-12-10
 
 ### Fixed

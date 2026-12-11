@@ -343,6 +343,14 @@ The page has no height cap and scrolls sideways, because a survey is wider than 
 
 A figure is readable up to a point. Past `maxnodes()` drawn columns (default 14) it stops and points you at the HTML page, which scrolls and keeps the full record on hover. A fan counts as one column however many items it contains, so the limit is on what the eye has to follow.
 
+The PNG is 2000 pixels wide unless you set `width(#)`, a whole number of pixels from 400 to 8000. Use a wider PNG for a poster or a slide on a large screen:
+
+```stata
+surveymap draw, export(png) saving(figures/flow) width(3000) replace
+```
+
+`width()` changes the PNG only; the SVG is scalable already. A value outside 400 to 8000, or one that is not a whole number, stops `draw` with r(198) before any file is written. With `export(html)` or `export(mermaid)` no PNG is written, so `draw` prints a note and ignores `width()`.
+
 ## The band chart
 
 The flow map has a node budget. Past `maxnodes()` drawn columns it stops and points you at the HTML page, and on a 230-item instrument there is no arrangement of boxes and lanes that fits a page at all. `surveymap band` has no budget: one thin column per item, in questionnaire order, each split into answered, declined and not shown, stacking to the whole sample.
@@ -357,6 +365,12 @@ surveymap band journal.tsv, saving(leaks.png) replace
 *Every column is one item. `q6_whovote` and `q7_whynot` are half **not shown**, which is the vote filter doing its job. `q13_income` was shown to nearly everyone and has the widest **declined** band, which is 220 people refusing. The two look nothing alike here, and in a "percent missing" table they would look the same.*
 
 It answers a different question from the map, which is why both exist. The map tells you who was asked what; the band chart tells you where along the instrument the answers stop coming, on one page, for a questionnaire of any length. Like `draw`, it reads the journal the last scan wrote when you don't name one. The shape is TraMineR's state-distribution plot drawn with `twoway`: one bar per item on a short survey, switching to a filled area once there are more items than bars can show.
+
+When `saving()` names a bitmap (`.png`, `.tif`, `.gif` or `.jpg`), the file is 2400 pixels wide unless you set `width(#)`, from 400 to 8000, as for `draw`. With a vector file such as `.svg` or `.pdf`, `band` prints a note and ignores `width()`.
+
+```stata
+surveymap band journal.tsv, saving(leaks.png) width(3600) replace
+```
 
 **Every column is drawn from the three counts, never from a hard-coded 100.** A journal whose counts don't add to the sample draws a short column rather than a full one that quietly lies, and `r(devmax)` reports the largest shortfall. On a journal this package wrote it is always zero, because the scan checks the same arithmetic.
 
@@ -446,7 +460,7 @@ cd tests
 do surveymap_pkgtest.do
 ```
 
-397 checks across 27 blocks, run on Stata 16.1 and on the current release, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of all four renderers, the Excel tracker, the fragment's scoping guarantee, and both directions of the `datadictionary` bridge.
+441 checks across 28 blocks, run on Stata 16.1 and on the current release, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of all four renderers, the pixel width of every PNG `width()` sets, the Excel tracker, the fragment's scoping guarantee, and both directions of the `datadictionary` bridge.
 
 The gallery is a second, coarser test: it rebuilds every example artifact from one fake survey and counts its own failures, because a Stata do-file can abort and still leave the runner reporting success.
 

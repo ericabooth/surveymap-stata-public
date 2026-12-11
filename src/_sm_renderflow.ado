@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderflow -- draw a paths journal (pnode/pflow/ppath rows) as a
 *! self-contained HTML page: one column per item, one block per common
 *! answer, ribbons between consecutive columns sized by the people who gave

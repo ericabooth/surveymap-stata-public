@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_export -- the journal as a dataset or an Excel tracker.  Count and
 *! percentage columns arrive numeric; text columns stay text.  The xlsx form
 *! is the point: a three-sheet tracker (items, branch lanes, lane-by-item

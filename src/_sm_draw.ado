@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_draw -- dispatcher behind -surveymap draw-.  Resolves which journal to
 *! draw, picks the renderer from export(), applies the read-time prune rules,
 *! and handles the open-in-browser courtesy for HTML output.
@@ -18,7 +18,7 @@ program define _sm_draw, rclass
     syntax [anything(name=jspec)] [, EXPort(string) SAVing(string)          ///
         LAYout(string) PRUNE(real -1) MINN(integer -1) MAXCats(integer -1)  ///
         NOPRUNE NAME(string) HIGHlight(string) NOOPen EMBed                 ///
-        MAXnodes(integer -1) replace]
+        MAXnodes(integer -1) WIDth(string) replace]
 
     * ---- which journal --------------------------------------------------
     gettoken w1 rest : jspec
@@ -58,6 +58,27 @@ program define _sm_draw, rclass
     if !inlist("`export'", "html", "mermaid", "png", "svg") {
         di as err "surveymap draw: export() must be html, mermaid, png or svg"
         exit 198
+    }
+
+    * ---- width() of the PNG --------------------------------------------
+    * A bad value is an error whatever the export, so a typo never passes
+    * silently.  A good value only matters where a PNG is written, which is
+    * export(png) and export(svg) (one twoway call writes both files); for
+    * html and mermaid say so and carry on.
+    if `"`width'"' != "" {
+        local wv = real(strtrim(`"`width'"'))
+        if missing(`wv') | `wv' != floor(`wv') | `wv' < 400 | `wv' > 8000 {
+            di as err "surveymap draw: width() must be a whole number of pixels"
+            di as err `"    from 400 to 8000, such as width(3000); you gave width(`width')"'
+            exit 198
+        }
+        local width = strtrim(string(`wv', "%9.0f"))
+        if !inlist("`export'", "png", "svg") {
+            di as txt "surveymap draw: width() sets the pixel width of the PNG that"
+            di as txt "    export(png) and export(svg) write; export(`export') writes no"
+            di as txt "    PNG, so width() is ignored"
+            local width ""
+        }
     }
 
     * ---- layout ---------------------------------------------------------
@@ -161,6 +182,7 @@ program define _sm_draw, rclass
         * name the journal you gave, not a pruned tempfile copy
         local o `"`o' name(`"`jname'"')"'
         if `maxnodes' >= 0 local o `"`o' maxnodes(`maxnodes')"'
+        if "`width'" != ""  local o `"`o' width(`width')"'
         _sm_rendertw using `"`jfile'"', saving(`"`stub'"') `o'
         return local output `"`stub'.`export'"'
         exit

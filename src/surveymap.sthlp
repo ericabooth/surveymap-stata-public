@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.6  10dec2026  Eric Booth}{...}
+{* *! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}
@@ -100,13 +100,13 @@ opens in any browser with no internet connection.{p_end}
 {cmd:surveymap draw} [{it:journalfile}] [{cmd:,} {opt exp:ort(html|mermaid|png|svg)}
 {opt lay:out(horizontal|vertical)} {opt sav:ing(filename)} {opt prune(#)}
 {opt minn(#)} {opt maxc:ats(#)} {opt noprune} {opt name(text)} {opt embed}
-{opt maxn:odes(#)} {opt high:light(spec)} {opt noop:en} {opt replace}]
+{opt maxn:odes(#)} {opt wid:th(#)} {opt high:light(spec)} {opt noop:en} {opt replace}]
 
 {p 8 17 2}
 {cmd:surveymap band} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
 {opt ti:tle(text)} {opt sub:title(text)} {opt not:e(text)} {opt names(spec)} {opt nn:ames(#)}
 {opt area} {opt bar} {opt areamin(#)} {opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}
-{opt name(text)} {opt nolegend} {opt replace}]
+{opt wid:th(#)} {opt name(text)} {opt nolegend} {opt replace}]
 
 {p 8 17 2}
 {cmd:surveymap export} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
@@ -702,6 +702,19 @@ stops and points you at the HTML page, which scrolls and keeps the full record
 on hover. A fan, the spread of lanes where a gate splits the spine, counts as one column however many items it contains, so the limit is on what your eye has to follow rather than on the item count. When you hit it, narrow the map with a {varlist} or {opt exclude()}, or draw the whole instrument with {help surveymap##band:{cmd:surveymap band}} instead.{p_end}
 
 {pstd}
+{bf:How wide the PNG is.} The PNG is 2000 pixels wide unless you set
+{opt width(#)}, a whole number of pixels from 400 to 8000. Use a wider PNG for a
+poster or a slide on a large screen:{p_end}
+
+{phang2}{cmd:. surveymap draw, export(png) saving(figures/flow) width(3000) replace}{p_end}
+
+{pstd}
+{opt width()} changes the PNG only; the SVG is scalable already. A value outside
+400 to 8000, or one that is not a whole number, stops {cmd:draw} with r(198)
+before any file is written. With {opt export(html)} or {opt export(mermaid)} no
+PNG is written, so {cmd:draw} prints a note and ignores {opt width()}.{p_end}
+
+{pstd}
 {bf:How to read it.} Follow the spine left to right: that is questionnaire
 order. Each box gives you the item name, its label, and the count and percent
 who answered, with {cmd:!!} on any item where the people who declined come to
@@ -782,6 +795,15 @@ look identical.{p_end}
 {pstd}
 Give no journal and, as with {cmd:draw}, you get the one the last scan wrote.
 The chart is drawn with {helpb twoway}: one bar per item on a short survey, and a filled area once there are more items than separate bars can show, switching over automatically at 60 items. The shape follows the state-distribution plot of TraMineR (Gabadinho et al. 2011). Past 16 items the main axis stops naming every item, and you get a few landmark positions named on the top axis instead, picked where the not-shown share jumps, which is where the gates are.{p_end}
+
+{pstd}
+{bf:How wide the file is.} When {opt saving()} names a bitmap ({cmd:.png},
+{cmd:.tif}, {cmd:.gif} or {cmd:.jpg}), the file is 2400 pixels wide unless you
+set {opt width(#)}, from 400 to 8000, as for {cmd:draw}. A bad value stops
+{cmd:band} with r(198) before anything is drawn. With a vector file such as
+{cmd:.svg} or {cmd:.pdf}, {cmd:band} prints a note and ignores {opt width()}.{p_end}
+
+{phang2}{cmd:. surveymap band journal.tsv, saving(leaks.png) width(3600) replace}{p_end}
 
 {pstd}
 {bf:Every column comes from the three counts, never from a hard-coded 100.} So a journal whose counts do not add to the sample gives you a visibly short column rather than a full one. Read the largest shortfall, in
@@ -910,6 +932,7 @@ want the small categories back.{p_end}
 {synopt :{opt name(text)}}what to call the survey on the page{p_end}
 {synopt :{opt embed}}a fragment for someone else's page, not a whole document{p_end}
 {synopt :{opt maxn:odes(#)}}how many columns a {cmd:png}/{cmd:svg} figure will attempt; default {cmd:14}. Past it {cmd:surveymap} stops with a message pointing you at {cmd:export(html)}{p_end}
+{synopt :{opt wid:th(#)}}the PNG's width in pixels, a whole number from 400 to 8000; default {cmd:2000}. Ignored, with a note, by {cmd:export(html)} and {cmd:export(mermaid)}{p_end}
 {synopt :{opt noop:en}}write the page but do not open a browser{p_end}
 {synopt :{opt replace}}overwrite a file named in {opt saving()}; the default {cmd:surveymap_map} files are always overwritten{p_end}
 {synoptline}
@@ -937,6 +960,7 @@ want the small categories back.{p_end}
 {synopt :{opt area}}one filled area, whatever the item count{p_end}
 {synopt :{opt areamin(#)}}switch from bars to area above this many items; default {cmd:60}{p_end}
 {synopt :{opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}}figure inches and text scaling{p_end}
+{synopt :{opt wid:th(#)}}a bitmap's width in pixels, a whole number from 400 to 8000; default {cmd:2400}. Ignored, with a note, when {opt saving()} names a vector file{p_end}
 {synopt :{opt nolegend}}leave the legend off{p_end}
 {synopt :{opt name(text)}}the Stata graph name{p_end}
 {synopt :{opt replace}}overwrite existing output{p_end}

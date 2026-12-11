@@ -1,5 +1,5 @@
 *! surveymap_pkgtest.do -- regression battery for surveymap
-*! Eric Booth
+*! Eric A. Booth, Sr Researcher, Texas 2036
 *
 * Run from this directory:
 *     cd tests
@@ -1986,6 +1986,105 @@ capture sm_fcount b28.log " distinct full sequences"
 sm_assert `=(r(n) == 1)' "the paths summary prints the sequence count on its own line"
 capture sm_fcount b28.log "               from "
 sm_assert `=(r(n) == 1)' "the export summary prints the journal on its own line"
+cd ..
+
+* ============================================================================
+sm_block 29 "0.8.7: width() sets the pixel width of the PNG"
+* ============================================================================
+* draw, export(png) wrote every PNG 2000 px wide and band 2400.  width(#)
+* sets it, a whole number from 400 to 8000, with the old widths as the
+* defaults.  The width is read from the PNG's own IHDR header (bytes 17-20,
+* big-endian), so the check needs no outside tool.
+capture mkdir b29
+cd b29
+capture program drop sm_pngw
+program define sm_pngw, rclass
+    args pfile
+    tempname fh b
+    local w = .
+    capture confirm file `"`pfile'"'
+    if !_rc {
+        file open `fh' using `"`pfile'"', read binary
+        file set `fh' byteorder hilo
+        file read `fh' %1bu `b'
+        if scalar(`b') == 137 {
+            file seek `fh' 16
+            file read `fh' %4bu `b'
+            local w = scalar(`b')
+        }
+        file close `fh'
+    }
+    return scalar w = `w'
+end
+capture use ../fake_a.dta, clear
+capture noisily surveymap q1_consent q3_party q5_voted q6_whovote ///
+    q7_whynot q8_approve, out(j29.tsv) noreceipt replace
+sm_assert `=(_rc == 0)' "the width() fixture scans"
+
+* ---- draw ----
+capture noisily surveymap draw j29.tsv, export(png) saving(w29d) replace
+sm_assert `=(_rc == 0)' "draw writes a PNG without width()"
+sm_pngw w29d.png
+sm_assert `=(r(w) == 2000)' "without width() the draw PNG is 2000 px wide, as before"
+capture noisily surveymap draw j29.tsv, export(png) saving(w29w) ///
+    width(3000) replace
+sm_assert `=(_rc == 0)' "draw accepts width(3000)"
+sm_pngw w29w.png
+sm_assert `=(r(w) == 3000)' "width(3000) writes a PNG 3000 px wide"
+capture noisily surveymap draw j29.tsv, export(png) saving(w29n) wid(400) replace
+local rc29 = _rc
+sm_pngw w29n.png
+sm_assert `=(`rc29' == 0 & r(w) == 400)' "wid(400), the abbreviation at the lower bound, writes 400 px"
+capture noisily surveymap draw j29.tsv, export(svg) saving(w29s) ///
+    width(2400) replace
+local rc29 = _rc
+sm_pngw w29s.png
+sm_assert `=(`rc29' == 0 & r(w) == 2400)' "export(svg) passes width() to the PNG it writes alongside"
+capture confirm file w29s.svg
+sm_assert `=(_rc == 0)' "export(svg) with width() still writes the SVG"
+foreach bad in 399 8001 2400.5 abc -5 "24 00" {
+    capture noisily surveymap draw j29.tsv, export(png) saving(w29x) ///
+        width(`bad') replace
+    sm_assert `=(_rc == 198)' "draw refuses width(`bad') with r(198)"
+}
+capture confirm file w29x.png
+sm_assert `=(_rc != 0)' "a refused width() writes no PNG"
+capture confirm file w29x.svg
+sm_assert `=(_rc != 0)' "nor an SVG"
+capture noisily surveymap draw j29.tsv, export(html) saving(w29.html) ///
+    width(0) replace noopen
+sm_assert `=(_rc == 198)' "a bad width() is refused with export(html) too"
+capture noisily surveymap draw j29.tsv, export(mermaid) saving(w29m) ///
+    width(3000) replace
+sm_assert `=(_rc == 0)' "a good width() with export(mermaid) is noted and ignored"
+capture confirm file w29m.mmd
+sm_assert `=(_rc == 0)' "the mermaid file is still written"
+
+* ---- band ----
+capture noisily surveymap band j29.tsv, saving(b29d.png) replace
+sm_assert `=(_rc == 0)' "band writes a PNG without width()"
+sm_pngw b29d.png
+sm_assert `=(r(w) == 2400)' "without width() the band PNG is 2400 px wide, as before"
+capture noisily surveymap band j29.tsv, saving(b29w.png) width(3000) replace
+sm_assert `=(_rc == 0)' "band accepts width(3000)"
+sm_pngw b29w.png
+sm_assert `=(r(w) == 3000)' "band width(3000) writes a PNG 3000 px wide"
+capture noisily surveymap band j29.tsv, saving(b29p.png) widthpx(1200) replace
+local rc29 = _rc
+sm_pngw b29p.png
+sm_assert `=(`rc29' == 0 & r(w) == 1200)' "the old widthpx() spelling still works"
+foreach bad in 399 8001 2400.5 abc {
+    capture noisily surveymap band j29.tsv, saving(b29x.png) ///
+        width(`bad') replace
+    sm_assert `=(_rc == 198)' "band refuses width(`bad') with r(198)"
+}
+capture confirm file b29x.png
+sm_assert `=(_rc != 0)' "a refused band width() writes no PNG"
+capture noisily surveymap band j29.tsv, saving(b29.svg) width(3000) replace
+sm_assert `=(_rc == 0)' "a good width() with an SVG band is noted and ignored"
+capture confirm file b29.svg
+sm_assert `=(_rc == 0)' "the SVG band is still written"
+capture program drop sm_pngw
 cd ..
 
 * ---------------------------------------------------------------- summary ----

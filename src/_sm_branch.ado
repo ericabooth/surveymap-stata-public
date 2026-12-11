@@ -1,4 +1,4 @@
-*! version 0.8.6  10dec2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_branch -- parse the branch() spec of -surveymap- into gates.
 *!
 *! Accepted forms, comma separated inside one branch():

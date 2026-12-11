@@ -18,10 +18,10 @@ d Start with: surveymap demo
 d
 d Requires: Stata version 16
 d
-d Author: Eric Booth
+d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: email eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261210
+d Distribution-Date: 20261211
 f src/surveymap.sthlp
 f src/surveymap.ado
 f src/_sm_branch.ado
