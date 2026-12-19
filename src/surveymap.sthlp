@@ -174,10 +174,10 @@ event. Everything else you get comes from that journal: the receipt, the map, th
 {title:Where to start a map}
 
 {pstd}
-A survey with little skip logic draws as a single line of boxes, which answers who was asked what and nothing else. The starting points below turn that line into paths a reader can follow, and they combine freely.{p_end}
+A survey with little skip logic draws as a single line of boxes, which shows who was asked what and nothing else. The starting points below turn that line into paths a reader can follow, and they combine freely.{p_end}
 
 {pstd}
-{bf:The response braid.} {cmd:surveymap paths} follows the answers instead of the routing. Every item in the list becomes a column, and each of its {opt top(#)} most common answers becomes a block. A ribbon between two blocks shows the respondents who gave both answers on consecutive items, so the survey reads left to right as a braid that splits and merges at every item. The remaining answers pool into {bf:other answers}, and {bf:no answer recorded} contains everyone with nothing on the item, including anyone the routing steered past it. Every respondent in scope sits in exactly one block of every column, so each column adds back to the sample. Under the figure, a table of the ten most common complete paths, end to end. See {help surveymap##paths:The paths subcommand}.{p_end}
+{bf:The response braid.} {cmd:surveymap paths} follows the answers instead of the routing. Every item in the list becomes a column, and each of its {opt top(#)} most common answers becomes a block. A ribbon between two blocks shows the respondents who gave both answers on consecutive items, so the survey reads left to right as a braid that splits and merges at every item. The remaining answers pool into {bf:other answers}, and {bf:no answer recorded} contains everyone with nothing on the item, including anyone the routing steered past it. Every respondent in scope falls in exactly one block of every column, so each column adds back to the sample. Under the figure, a table lists the ten most common complete paths, end to end. See {help surveymap##paths:The paths subcommand}.{p_end}
 
 {phang2}{cmd:. surveymap paths d3a q1 q2 q3, top(3) out(flows.tsv) saving(flows.html)}{p_end}
 
@@ -197,7 +197,7 @@ A survey with little skip logic draws as a single line of boxes, which answers w
 {phang2}{cmd:. surveymap, profile(declined)}{p_end}
 
 {pstd}
-Response rows are drawn on the spine (the map's main left-to-right line of boxes) and in the mermaid nodes; inside a gate's lanes the boxes stay compact and keep their answer rates only. Every HTML page also includes {bf:How to read this map, step by step}, written with the survey's own item and gate names.{p_end}
+Response rows are drawn on the spine (the map's main left-to-right line of boxes) and in the mermaid nodes; inside a gate's lanes the boxes stay compact and keep only their answer rates (answered as a share of the lane). Every HTML page also includes {bf:How to read this map, step by step}, written with the survey's own item and gate names.{p_end}
 
 
 {marker paths}{...}
@@ -216,10 +216,10 @@ Give two to twelve numeric items in the order the questionnaire asks them. Each 
 An item with more than 30 distinct answers is refused with a message: band it first ({cmd:egen} {it:newvar} {cmd:= cut(}{it:var}{cmd:), at(...)}) and map the banded variable. String items are refused: {cmd:encode} them first. With a {cmd:pweight}, weighted counts are journaled alongside; the drawing reports unweighted counts, because a route through a questionnaire is a property of the fieldwork rather than of the population.{p_end}
 
 {pstd}
-The page states its own arithmetic in visible text, so nothing depends on a hover. Under the figure, a table of the largest flows names the eight biggest item-to-item movements with their counts and shares. When half or more of the interviews follow a unique complete route, the complete-paths table says so and points the reader at the ribbons. And when {opt highlight(paths #)} picks paths that together cover less than five percent of the scope, the caption says that too, and the run prints a note suggesting {cmd:highlight(}{it:var}{cmd: = }{it:value}{cmd:)} instead.{p_end}
+The page states its own arithmetic in visible text, so nothing depends on a hover. Under the figure, a table of the largest flows names the eight biggest item-to-item movements with their counts and shares. When half or more of the interviews follow a unique complete route, the complete-paths table adds a note saying so and directing the reader to the ribbons. And when {opt highlight(paths #)} picks paths that together cover less than five percent of the scope, the caption says that too, and the run prints a note suggesting {cmd:highlight(}{it:var}{cmd: = }{it:value}{cmd:)} instead.{p_end}
 
 {pstd}
-{opt highlight(spec)} picks out the flows you want a reader to see first and fades every other ribbon; the blocks keep their colour so the columns stay readable. Two forms. {cmd:highlight(paths 3)} keeps the three most common complete paths, prints them bold in the table, and states their combined share in the caption; give any whole number from 1 to 10. {cmd:highlight(}{it:var}{cmd: = }{it:value}{cmd:)} keeps the ribbons into and out of one answer block, named by its value; {cmd:other} and {cmd:noanswer} name the two grey blocks. The option also works on {cmd:surveymap draw} over a paths journal, so you can redraw the same journal with different highlights without rescanning.{p_end}
+{opt highlight(spec)} picks out the flows you want a reader to see first and fades every other ribbon; the blocks keep their colour so the columns stay readable. It has two forms. {cmd:highlight(paths 3)} keeps the three most common complete paths, prints them bold in the table, and states their combined share in the caption; give any whole number from 1 to 10. {cmd:highlight(}{it:var}{cmd: = }{it:value}{cmd:)} keeps the ribbons into and out of one answer block, named by its value; {cmd:other} and {cmd:noanswer} name the two grey blocks. The option also works on {cmd:surveymap draw} over a paths journal, so you can redraw the same journal with different highlights without rescanning.{p_end}
 
 {pstd}
 Stored results: {cmd:r(N)} respondents in scope, {cmd:r(K_items)} items, {cmd:r(n_sequences)} distinct complete answer sequences, {cmd:r(n_unique)} interviews on unique complete routes, {cmd:r(journal)} and {cmd:r(output)} the files written.{p_end}
@@ -250,7 +250,7 @@ answer that routed people away.{p_end}
 {pstd}
 {bf:Every percentage here is out of the whole sample.}
 The receipt and the journal's {cmd:pct_answered} both divide by the respondents
-in scope, 1,200 in this example, so {cmd:q6_whovote} shows 48.2 percent of all 1,200. Of the 600 people it was put in front of, 578 answered, which is 96.3 percent. Both numbers are true and they answer different questions, so say which one you mean. When you want the second, compute it from the journal, which has no column for it:{p_end}
+in scope, 1,200 in this example, so {cmd:q6_whovote} shows 48.2 percent of all 1,200. Of the 600 people it was put in front of, 578 answered, which is 96.3 percent. Both numbers are correct, but they use different denominators, so say which one you mean. When you want the second, compute it from the journal, which has no column for it:{p_end}
 
 {phang2}{cmd:. // answered as a share of those the item was shown to}{p_end}
 {phang2}{cmd:. import delimited using survey_journal.tsv, delimiter(tab) clear}{p_end}
@@ -280,7 +280,7 @@ do-file rather than reading it by eye:{p_end}
 {pstd}
 You will also find the verdict in the journal, so somebody who opens the file
 months later can see that the check ran. Anything other than zero means the map
-is not a partition of the sample and nothing built on it holds; report it as a
+is not a partition of the sample and no count built on it is reliable; report it as a
 bug.{p_end}
 
 
@@ -291,8 +291,8 @@ bug.{p_end}
 A delivered survey file is wider than the questionnaire. Alongside the answers it
 contains record identifiers, sample-frame columns from a voter or panel list,
 interviewer administration, vendor recodes, and verbatim text. Map all of it and
-you get a picture with more columns than structure; worse, a column that was
-never a question can look like branching to the routing detector. Cut it down to
+you get a picture with more columns than structure; worse, the routing detector
+can flag a column that was never a question as branching. Cut it down to
 the instrument in one of these ways.{p_end}
 
 {synoptset 26 tabbed}{...}
@@ -313,11 +313,11 @@ different reasons, and only one of them is routing.{p_end}
 is what the map is for.{p_end}
 
 {phang2}
-{bf:A frame property.} A sample-frame column is blank for any respondent the
-frame never matched. In one real file every voter-file column came back blank
+{bf:A frame property.} A sample-frame column is blank for any respondent who
+was never matched to the frame. In one real file every voter-file column came back blank
 for all 363 panel respondents, because nobody matches a panel case to the voter
 file. No skip routed those people anywhere and the columns do not apply to them,
-so put the whole block in {opt exclude()}. Leave it in and the detector reads the
+so put the whole block in {opt exclude()}. Leave it in and the detector flags the
 frame as a filter.{p_end}
 
 {phang2}
@@ -344,7 +344,7 @@ publish are weighted:{p_end}
 {phang2}{cmd:. surveymap [pweight=wtfinal], exclude(respid) nostrings}{p_end}
 
 {pstd}
-You get both counts, because they answer different questions. Use the unweighted
+You get both counts, because each one serves a different purpose. Use the unweighted
 count when you are describing the fieldwork and who was asked what, since it
 describes the people somebody actually interviewed. Use the weighted count when
 you are describing an estimate, since that is what a published percentage rests
@@ -414,7 +414,7 @@ number in a receipt is something the reader has to go looking for, so
 {opt verify()} adds its verdict to the journal as {cmd:note} rows, and the HTML map and the mermaid text put a {cmd:!?} on the item, on the spine and in each lane that draws it; the HTML page adds the declared and observed counts on hover. The {cmd:png}/{cmd:svg} figure does not show the mark. Hand the map to somebody who will not read a receipt and they still see the problem. Because the marks are written into the journal rather than added by the renderer, a map you draw months later from a stored journal still shows the audit that ran at scan time. Take the item names from {cmd:r(mismatched)} and {cmd:r(notmapped)} when you want to act on them in code.{p_end}
 
 {pstd}
-The two marks answer different questions. {cmd:!?} means the questionnaire and
+The two marks flag different problems. {cmd:!?} means the questionnaire and
 the file disagree about who was asked. {cmd:!!} means the declines on an item come
 to more than 5 percent of the respondents in scope. A journal written without {opt verify()}
 contains no {cmd:!?} at all and draws exactly as it did before.{p_end}
@@ -453,13 +453,13 @@ Several gates go in one {opt branch()} separated by commas, because
 The lanes always partition the sample: the categories you kept, one {bf:other}
 lane for the rest, and one {bf:no answer} lane for the people who left the gate
 blank. Add the lane counts and you get the number of respondents in scope, so
-you can check that nobody was lost and nobody was counted twice. The battery
-asserts it on every gate.{p_end}
+you can check that nobody was lost and nobody was counted twice. The package's test
+battery asserts it on every gate.{p_end}
 
 {pstd}
 Give a numeric variable. A string would produce one lane per distinct answer,
 which is a listing rather than a branch, so {cmd:surveymap} names the offending
-gate, skips it, and carries on with the others rather than stopping the
+gate, skips it, and continues with the others rather than stopping the
 scan.{p_end}
 
 {pstd}
@@ -516,7 +516,7 @@ instrument that happens.{p_end}
 {synopt :{cmd:profile(declined)}}% of asked items left unanswered{p_end}
 {synopt :{cmd:profile(refused)}}% of asked items refused; needs {opt refusedcode()}{p_end}
 {synopt :{cmd:profile(dontknow)}}% of asked items answered don't know; needs {opt dkcode()}{p_end}
-{synopt :{cmd:profile(asked)}}how many items the routing carried them to{p_end}
+{synopt :{cmd:profile(asked)}}how many items they were asked{p_end}
 {synopt :{cmd:profile(answered)}}how many items they answered{p_end}
 {synopt :{cmd:profile(breakoff)}}the position of the last item they answered{p_end}
 {synoptline}
@@ -535,13 +535,13 @@ percentages, and {cmd:profile(asked = q(4))} cuts a count into quartiles.{p_end}
 {phang2}{cmd:. surveymap, profile(dontknow) dkcode(99)}{p_end}
 
 {pstd}
-Where the survey writes numeric codes such as 98 and 99 rather than extended
+Where the file uses numeric codes such as 98 and 99 rather than extended
 missings, pass them to {opt nonresponse()} on the same scan as well, or every
 other part of the map counts those answers as real values.{p_end}
 
 {pstd}
-{bf:Why the first three are shares and not counts.} Skip logic asks different
-respondents different numbers of questions, so a parent who answered three
+{bf:Why the first three are shares and not counts.} Skip logic routes different
+respondents to different numbers of questions, so a parent who answered three
 child-related items and a non-parent who was routed past all three have
 different denominators. Compare raw counts of declines between them and you are
 comparing two different things; compare shares and you are not. So these three
@@ -552,11 +552,11 @@ Standard 1-3-5 and the AAPOR {it:Standard Definitions} (10th ed., 2023) both
 define the item base this way.{p_end}
 
 {pstd}
-{bf:Where the default splits, and when to override it.} With no banding, a share
-cuts at zero and nowhere else, giving you {bf:none} and {bf:at least one}. Zero
+{bf:Where the default splits, and when to override it.} With no banding, {cmd:surveymap}
+cuts a share at zero and nowhere else, giving you {bf:none} and {bf:at least one}. Zero
 is the only boundary on this measure that is not a judgement call: a threshold
 like "declined more than 20 percent" defines what counts as a lot. AAPOR is explicit that such a boundary belongs to the researcher and has to be declared in advance, so {cmd:surveymap} will not supply one. On a long instrument, where almost everybody declines something, that default puts nearly the whole sample
-in one lane and tells you little, so look at the distribution and set your own
+in one lane, which shows you little, so look at the distribution and set your own
 breaks:{p_end}
 
 {phang2}{cmd:. surveymap, profile(declined = cut(2 10))}{p_end}
@@ -571,7 +571,7 @@ which needs no judgement either.{p_end}
 {bf:What you may and may not write up from this.} A lane built this way is
 descriptive: it shows you where answers were not obtained. Whether that distorts
 an estimate depends on whether the people who declined differ on the thing being
-measured, and response data cannot settle that. Groves and Peytcheva's (2008)
+measured, and you cannot tell that from the response data alone. Groves and Peytcheva's (2008)
 meta-analysis of 59 nonresponse bias studies found the nonresponse rate is by
 itself a poor predictor of nonresponse bias, and Groves (2006) put the variance
 in bias it explains at about 11 percent. So "this item lost 220 of the people it
@@ -586,7 +586,7 @@ One more caution when you read the picture: the {it:amount} of declining inside 
 
 {pstd}
 {bf:Why you cannot give anyone an "exaggerator" flag.}
-Ask for {cmd:profile(exaggerator)} and you get a refusal that prints its reasoning, so you can forward the message rather than reconstruct the argument. People who over-report a socially desirable answer resemble people who report it honestly on everything a survey can observe: Ansolabehere and Hersh's (2012) fifty-state vote validation found over-reporters look like voters on demographics and attitudes alike. Build a flag from the answers alone and you reproduce the profile of the behaviour rather than of the misreporting, which means labelling older, better-educated, more engaged respondents as liars. To measure it you need an external record to validate against, or an instrument designed for it: a list experiment, randomised response, or the planted foils of the over-claiming technique.{p_end}
+Ask for {cmd:profile(exaggerator)} and the command stops with a message that gives the reasons, so you can forward the message rather than reconstruct the argument. People who over-report a socially desirable answer resemble people who report it honestly on everything a survey can observe: Ansolabehere and Hersh's (2012) fifty-state vote validation found over-reporters look like voters on demographics and attitudes alike. Build a flag from the answers alone and you reproduce the profile of the behaviour rather than of the misreporting, which means labelling older, better-educated, more engaged respondents as liars. To measure it you need an external record to validate against, or an instrument designed for it: a list experiment, randomised response, or the planted foils of the over-claiming technique.{p_end}
 
 {pstd}
 {cmd:profile(straightlining)} is refused for a different reason. You can measure non-differentiation, but only inside a named battery of items that share a response scale, and only where
@@ -595,17 +595,17 @@ plausible, Schonlau and Toepoel (2015) found 15 to 40 percent of respondents pro
 straight line, against under 2 percent where it is implausible, and no index
 separates those two cases. Non-differentiation also runs higher among
 respondents with less schooling (Krosnick and Alwin 1988), so a lane built on it
-is partly a lane built on education. A survey file does not say which items
-share a response scale, so this package will not guess at the battery for
+is partly a lane built on education. A survey file does not record which items
+share a response scale, so {cmd:surveymap} does not infer the battery for
 you.{p_end}
 
 {pstd}
 Run {cmd:profile(refused)} against {cmd:profile(dontknow)} instead, which is a
-question the data can answer. Shoemaker, Eichholz and Skewes (2002) found don't-know
+comparison you can make from the data. Shoemaker, Eichholz and Skewes (2002) found don't-know
 associated with the cognitive effort a question demands, and refusal associated
 with effort {it:and} with how sensitive the question is. So refusals stacking on
-an income block point you at sensitivity, and don't-knows spread across an
-attitude battery point you at burden. Those call for different fixes, rewording
+an income block suggest a sensitivity problem, and don't-knows spread across an
+attitude battery suggest burden. Those call for different fixes, rewording
 one question versus shortening a battery, which is why {cmd:surveymap} keeps the
 two counts apart instead of adding them into one "missing".{p_end}
 
@@ -642,7 +642,7 @@ as a fact, and where you know the instrument, name the gates yourself with
 
 {pstd}
 A gate with a long tail of small categories produces a map nobody can read, so
-{cmd:surveymap} folds the small categories into one {bf:other} lane. A category folds when it fails any of three rules:{p_end}
+{cmd:surveymap} folds the small categories into one {bf:other} lane. A category folds when it fails any of these rules:{p_end}
 
 {synoptset 26 tabbed}{...}
 {synopt :{opt prune(#)}}fold a category under {it:#} percent of the sample {it:(default 5)}{p_end}
@@ -745,7 +745,7 @@ write one of each without rescanning:{p_end}
 {bf:Do not rely on lane order in a mermaid file.} {cmd:surveymap} declares lane
 1 first, but the renderer controls the order they come out in, and renderers
 disagree: mermaid-cli and GitHub lay the same file out in opposite orders. Every
-lane is labelled with the answer that opened it, so you lose nothing by it. When you do need the order guaranteed, as you do for a
+lane is labelled with the answer that opened it, so you lose nothing by it. When you need a fixed order, as you do for a
 banded gate whose lanes run low to high, use the HTML map or the
 {opt export(png)} figure, which {cmd:surveymap} lays out itself.{p_end}
 
@@ -765,16 +765,16 @@ The page has no height cap and the diagram scrolls sideways, because a survey is
 wider than it is tall. Use {opt embed} to get a fragment for a report page
 rather than a whole document: scoped styles, no element selectors, and a bounded
 box, so dropping it into your page cannot restyle the page. The package's GitHub
-repository includes the check that proves it,
+repository includes the check that tests this,
 {cmd:tests/embedcheck/check_embed_scoping.py}, which fails any fragment
-carrying an unscoped selector, a script, or a page wrapper.{p_end}
+containing an unscoped selector, a script, or a page wrapper.{p_end}
 
 
 {marker band}{...}
 {title:The band chart}
 
 {pstd}
-The flow map has a node budget. Past {opt maxnodes()} drawn columns it stops
+The flow map has a node budget. Past {opt maxnodes()} drawn columns {cmd:draw} stops
 and points you at the HTML page, and on a 230-item instrument there is no
 arrangement of boxes and lanes that fits a page at all. {cmd:surveymap band}
 has no budget: one thin column per item, in questionnaire order, each split
@@ -787,7 +787,7 @@ into answered, declined and not shown, stacking to the whole sample.{p_end}
 Use it to answer a different question from the map, which is why both exist.
 Go to the map when you want to know who was asked what. Go to the band chart
 when you want to know where along the instrument the answers stop coming, on one
-page, for a questionnaire of any length. Reading it: a wide block of
+page, for a questionnaire of any length. To read it: a wide block of
 {bf:not shown} is a filter doing its job, and a swelling band of {bf:declined}
 is people being asked and not answering. A percent-missing table makes those two
 look identical.{p_end}
@@ -931,7 +931,7 @@ want the small categories back.{p_end}
 {synopt :{opt high:light(spec)}}on a paths journal, redraw with this highlight; see {help surveymap##paths:The paths subcommand}{p_end}
 {synopt :{opt name(text)}}what to call the survey on the page{p_end}
 {synopt :{opt embed}}a fragment for someone else's page, not a whole document{p_end}
-{synopt :{opt maxn:odes(#)}}how many columns a {cmd:png}/{cmd:svg} figure will attempt; default {cmd:14}. Past it {cmd:surveymap} stops with a message pointing you at {cmd:export(html)}{p_end}
+{synopt :{opt maxn:odes(#)}}the most columns {cmd:surveymap} draws in a {cmd:png}/{cmd:svg} figure; default {cmd:14}. Past it {cmd:surveymap} stops with a message pointing you at {cmd:export(html)}{p_end}
 {synopt :{opt wid:th(#)}}the PNG's width in pixels, a whole number from 400 to 8000; default {cmd:2000}. Ignored, with a note, by {cmd:export(html)} and {cmd:export(mermaid)}{p_end}
 {synopt :{opt noop:en}}write the page but do not open a browser{p_end}
 {synopt :{opt replace}}overwrite a file named in {opt saving()}; the default {cmd:surveymap_map} files are always overwritten{p_end}
@@ -993,7 +993,7 @@ The lines below run as typed on the {cmd:nlsw88} practice data, so you can follo
 {phang2}{stata `"surveymap paths married collgrad union, top(2) out(flows.tsv) saving(flows.html) replace"':. surveymap paths married collgrad union, top(2) out(flows.tsv) saving(flows.html) replace}{p_end}
 
 {pstd}
-The page opens with three columns, one per item, each stacking all 2,246 women. Reading the first column: {bf:Married} at 64.2%, {bf:Single} at 35.8%. Follow any ribbon rightward to see where each group goes on {cmd:collgrad}, and on to {cmd:union}, where a light grey block appears: 368 women have no union answer recorded, and the ribbons show which earlier answers they came from. Under the figure, a table of the most common complete paths; the top line reads {bf:Married} -> {bf:Not college grad} -> {bf:Nonunion}, 740 women and 32.9% of the sample.{p_end}
+The page opens with three columns, one per item, each stacking all 2,246 women. Reading the first column: {bf:Married} at 64.2%, {bf:Single} at 35.8%. Follow any ribbon rightward to see where each group goes on {cmd:collgrad}, and on to {cmd:union}, where a light grey block appears: 368 women have no union answer recorded, and the ribbons show which earlier answers they came from. Under the figure, a table lists the most common complete paths; the top line reads {bf:Married} -> {bf:Not college grad} -> {bf:Nonunion}, 740 women and 32.9% of the sample.{p_end}
 
 {pstd}{bf:Pick out the key paths}{p_end}
 {phang2}{stata `"surveymap paths married collgrad union, top(2) highlight(paths 2) out(flows.tsv) saving(flows.html) replace"':. surveymap paths married collgrad union, top(2) highlight(paths 2) ...}{p_end}
@@ -1007,7 +1007,7 @@ The first line keeps the two most common complete paths in full colour and fades
 {phang2}{stata `"surveymap draw flows.tsv, saving(flows2.html) highlight(paths 1) replace"':. surveymap draw flows.tsv, saving(flows2.html) highlight(paths 1) replace}{p_end}
 
 {pstd}
-The scoped page opens with {bf:scope: only respondents where south == 1} and every count on it describes the 942 women it selects. The second line redraws an existing paths journal with a different highlight, no rescan needed.{p_end}
+The scoped page opens with {bf:scope: only respondents where south == 1} and every count on it describes the 942 women it selects. The second line redraws an existing paths journal with a different highlight, without rescanning.{p_end}
 
 {pstd}{bf:Map the survey in memory}{p_end}
 {phang2}{cmd:. surveymap}{p_end}
@@ -1036,7 +1036,7 @@ items are marked {cmd:!?}, with the two counts on hover.{p_end}
 {pstd}{bf:Only the three main parties; everything else pools into one lane}{p_end}
 {phang2}{cmd:. surveymap, branch(party = 1 2 3)}{p_end}
 
-{pstd}{bf:This survey writes refusals into the answer, as 98 and 99}{p_end}
+{pstd}{bf:This file codes refusals as 98 and 99}{p_end}
 {phang2}{cmd:. surveymap, nonresponse(98 99)}{p_end}
 
 {pstd}{bf:A routed item collected a few stray answers, so loosen the test}{p_end}
@@ -1046,7 +1046,7 @@ Compare the {cmd:routed around by} column against the run before it: the gate
 you expected should now appear there. Loosening also invites false positives, so
 check any new gate against the questionnaire before you keep the setting.{p_end}
 
-{pstd}{bf:You know the instrument, so stop it guessing at gates}{p_end}
+{pstd}{bf:You know the instrument, so turn off gate detection}{p_end}
 {phang2}{cmd:. surveymap, branch(screener) noautodetect}{p_end}
 
 {pstd}{bf:Split the lanes by age, banded where you say}{p_end}
@@ -1087,7 +1087,7 @@ population subgroup.{p_end}
 {pstd}{bf:A 230-item instrument, which is too wide for any flow map}{p_end}
 {phang2}{cmd:. surveymap band, saving(leaks.png) replace}{p_end}
 {pstd}
-One column per item, so the whole instrument fits one page. Look for a wide dark
+The chart has one column per item, so the whole instrument fits one page. Look for a wide dark
 block, which is a filter doing its job, and a swelling grey band, which is
 people being asked and not answering.{p_end}
 
@@ -1119,7 +1119,7 @@ time. Scanning twice with different {opt branch()} gates shows the other
 level.{p_end}
 
 {pstd}
-A blank string cannot say whether it was never shown or was left empty, so blank
+A blank string does not record whether the item was never shown or was left empty, so blank
 strings are counted as not shown. Code the item numerically if the difference
 matters.{p_end}
 
@@ -1171,12 +1171,12 @@ label are written as spaces and a double quote as a single quote, so every row
 has the same columns whichever way you read it.{p_end}
 
 {pstd}
-The ones whose names do not give them away:{p_end}
+The columns whose names need explaining:{p_end}
 
 {synoptset 18 tabbed}{...}
 {synopt :{cmd:class}}which kind of row: {cmd:survey} once for the scan's own settings, {cmd:item} one per item, {cmd:resp} one per item answer when {opt responses()} was set, {cmd:cat} one per gate category, {cmd:cell} one per lane crossed with one item, {cmd:note} for warnings and for what {opt verify()} found{p_end}
 {synopt :{cmd:n_asked}}the respondents in scope, which is the same on every item row{p_end}
-{synopt :{cmd:pct_answered}}answered as a share of scope, not of the people the item reached{p_end}
+{synopt :{cmd:pct_answered}}answered as a share of scope, not of the people who were shown the item{p_end}
 {synopt :{cmd:rate}}answered as a share of the lane, on {cmd:cell} rows only; {cmd:.} on item rows{p_end}
 {synopt :{cmd:status}}on an item row {cmd:open} or {cmd:gated}; on a cell row {cmd:answered}, {cmd:partial} or {cmd:skipped}{p_end}
 {synopt :{cmd:gated_by}}the answers that routed people around this item, semicolon separated{p_end}
@@ -1200,7 +1200,7 @@ the better tool when that is the shape you want.{p_end}
 {bf:For a ribbon whose width is the count.} {cmd:sankey} and {cmd:alluvial}
 (Naqvi) draw flow widths from {cmd:from}/{cmd:to}/{cmd:value} data, and mermaid's
 own {cmd:sankey-beta} does the same from three CSV columns. Reach for one of
-them when two or three transitions are the whole story. {cmd:surveymap} does not
+them when two or three transitions are all you need to show. {cmd:surveymap} does not
 encode counts as widths, for two reasons worth knowing before you go looking for
 the option. Readers expect the widths at a node in a ribbon diagram to add up,
 and on a questionnaire they do not: the people who declined an item show up as a
