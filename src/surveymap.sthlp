@@ -1251,6 +1251,18 @@ Help: {helpb datadictionary}, {helpb mergemap}, {helpb misstable}, {helpb tabula
 {p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:surveymap} is used in Chapter 5 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {marker author}{...}
 {title:Author}
 

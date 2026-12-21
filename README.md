@@ -475,6 +475,14 @@ Two checks run outside Stata, because a broken picture is not a Stata error. A l
 python3 tests/svgcheck/check_map_geometry.py gallery/*.html
 ```
 
+## Companion book
+
+`surveymap` is used in Chapter 5 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author and license
 
 Eric A. Booth. MIT licensed; see [LICENSE](LICENSE).
