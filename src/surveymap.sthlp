@@ -243,7 +243,8 @@ The receipt prints after a scan, one line per item in questionnaire order:{p_end
 {pstd}
 {cmd:q6_whovote} and {cmd:q13_income} both look poorly answered, for opposite
 reasons. Six hundred people never saw {cmd:q6_whovote}, because it asks who you
-voted for and they had just said they did not vote: the instrument was working.
+voted for and only people who had just said they voted see it: the instrument
+was working.
 Almost everyone saw {cmd:q13_income}, and 220 of them refused: that one is a
 wording problem. Read the last column to tell the two apart, since it gives the
 answer that routed people away.{p_end}
@@ -465,7 +466,8 @@ scan.{p_end}
 
 {pstd}
 Give no {opt branch()} at all and you get the two questions that route the most
-respondents, with the receipt naming them so you know what you are looking at.
+respondents. The map heads each block with its question, and {cmd:r(gates)}
+stores the names.
 Use {opt noautodetect} when you want only the gates you asked for, which matters
 when you are producing a figure for publication and do not want the drawn gates
 changing as the data change.{p_end}
@@ -798,7 +800,7 @@ look identical.{p_end}
 
 {pstd}
 Give no journal and, as with {cmd:draw}, you get the one the last scan wrote.
-The chart is drawn with {helpb twoway}: one bar per item on a short survey, and a filled area once there are more items than separate bars can show, switching over automatically at 60 items. The shape follows the state-distribution plot of TraMineR (Gabadinho et al. 2011). Past 16 items the main axis stops naming every item, and you get a few landmark positions named on the top axis instead, picked where the not-shown share jumps, which is where the gates are.{p_end}
+The chart is drawn with {helpb twoway}: one bar per item on a short survey, and a filled area once there are more items than separate bars can show, switching over automatically above 60 items. The shape follows the state-distribution plot of TraMineR (Gabadinho et al. 2011). Past 16 items the main axis stops naming every item, and you get a few landmark positions named on the top axis instead, picked where the not-shown share jumps, which is where the gates are.{p_end}
 
 {pstd}
 {bf:How wide the file is.} When {opt saving()} names a bitmap ({cmd:.png},
@@ -1005,7 +1007,7 @@ The page opens with three columns, one per item, each stacking all 2,246 women. 
 {phang2}{stata `"surveymap paths married collgrad union, top(2) highlight(union = 1) out(flows.tsv) saving(flows.html) replace"':. surveymap paths married collgrad union, top(2) highlight(union = 1) ...}{p_end}
 
 {pstd}
-The first line keeps the two most common complete paths in full colour and fades every other ribbon; the picked paths print bold in the table, and the caption states their combined share. The second keeps only the ribbons into and out of the {cmd:union} members block, so you read at a glance who the members are and where they go next. {cmd:highlight(union = other)} and {cmd:highlight(union = noanswer)} pick the two grey blocks the same way.{p_end}
+The first line keeps the two most common complete paths in full colour and fades every other ribbon; the picked paths print bold in the table, and the caption states their combined share. The second keeps only the ribbons into and out of the {cmd:union} members block, so you read at a glance who the members are and where they go next. {cmd:highlight(union = noanswer)} picks the grey block of women with no union answer the same way, and {cmd:other} picks a pooled block when {opt top()} leaves one.{p_end}
 
 {pstd}{bf:One subgroup's braid, and a redraw without rescanning}{p_end}
 {phang2}{stata `"surveymap paths collgrad union if south == 1, top(2) out(flows_s.tsv) saving(flows_s.html) replace"':. surveymap paths collgrad union if south == 1, ...}{p_end}
@@ -1028,7 +1030,8 @@ The scoped page opens with {bf:scope: only respondents where south == 1} and eve
 {phang2}{cmd:. surveymap, verify(skiplogic.csv)}{p_end}
 {pstd}
 You get a table of declared against observed, one row per declared gate, and a
-count in {cmd:r(N_mismatch)}. A zero there means every declared gate reproduced.
+count in {cmd:r(N_mismatch)}. A zero there means that every declared gate the map
+knows reproduced. {cmd:r(notmapped)} lists the declared items that are not in the map.
 Anything else, read the names out of {cmd:r(mismatched)} and open the map: those
 items are marked {cmd:!?}, with the two counts on hover.{p_end}
 

@@ -62,7 +62,7 @@ Every scan prints one line per item, in questionnaire order:
   15  q13_income        941 (78.4%)     220      39  q1_consent==0
 ```
 
-`q6_whovote` and `q13_income` both look badly answered, for opposite reasons. `q6_whovote` was never shown to 600 people, because it asks who you voted for and they had just said they did not vote. `q13_income` was shown to nearly everyone, and 220 of them refused. The two appear one column apart in the table and call for completely different responses.
+`q6_whovote` and `q13_income` both look badly answered, for opposite reasons. `q6_whovote` was never shown to 600 people, because it asks who you voted for and only people who had just said they voted see it. `q13_income` was shown to nearly everyone, and 220 of them refused. The two appear one column apart in the table and call for completely different responses.
 
 Wherever the labels below appear, in the receipt, the tracker, and the maps, they mean the same thing:
 
@@ -186,11 +186,11 @@ surveymap, branch(hhinc = q(4))             // quartile bands
 
 There is deliberately no default cut. A break chosen by software becomes a stated fact in a figure somebody else reuses, and where to divide age is a decision about the population you are describing, so you make it and the journal records what you chose. Nobody falls outside the bands: everyone below the first break belongs to the first lane and everyone at or above the last belongs to the top one. That is where this differs from `egen cut, at()`, which leaves both tails missing; lanes that dropped the tails would no longer add up to the sample.
 
-With no `branch()`, the two questions that route the most respondents are drawn, and the receipt names them so you can override with a gate you actually care about.
+With no `branch()`, the two questions that route the most respondents are drawn. The map heads each block with its question, and `r(gates)` stores the names, so you can override with a gate you actually care about.
 
 <img width="820" alt="surveymap lanes split by party" src="images/surveymap_lanes.png" />
 
-*Split by party. Democrats answer the Democratic primary question and are routed around the Republican one; Republicans the reverse; Independents answer both. The two smallest categories pool into **other**, and people who would not give a party form their own lane. The five lanes sum to the sample, and they rejoin the spine at the dot.*
+*Split by party. Democrats answer the Democratic primary question and are routed around the Republican one; Republicans the reverse; Independents answer both. The smallest category, *Something else*, becomes the **other** lane, and people who would not give a party form their own lane. The five lanes sum to the sample, and they rejoin the spine at the dot.*
 
 ## Splitting by what the respondent did
 
@@ -327,7 +327,7 @@ surveymap draw, noprune
 surveymap draw                                        // HTML, opens in your browser
 surveymap draw, saving(flow_frag.html) embed replace  // a fragment for a report page
 surveymap draw, export(mermaid) saving(flow) replace  // text GitHub renders itself
-surveymap draw, export(png) saving(figures/flow)      // a figure for a paper
+surveymap draw, export(png) saving(figures/flow)      // a figure for a paper; the figures folder must exist
 ```
 
 The files surveymap names for you (`survey_journal.tsv`, `surveymap_map.html` and its `.mmd`/`.png` siblings, `surveymap_paths.tsv`/`.html`, `surveymap_tracker.xlsx`) are overwritten on every scan, draw or export, so you can rescan and redraw freely. A file you name with `out()` or `saving()` needs `replace` before surveymap will write over it. `surveymap band` is the exception: it always overwrites the file named in `saving()`.
