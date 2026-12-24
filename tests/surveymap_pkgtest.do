@@ -1341,7 +1341,7 @@ capture noisily surveymap q1_consent q3_party q5_voted q6_whovote q11_rep_prim, 
     noautodetect out(j23.tsv) noreceipt replace verify(decl23.csv)
 sm_assert `=(_rc == 0)' "a scan with verify() runs"
 sm_assert `=(r(N_mismatch) == 1)' "it finds the one declared count that disagrees"
-sm_assert `=("`r(mismatched)'" == "q11_rep_prim")' "r(mismatched) names the disagreeing item"    // * REGRESSION: 0.8.1, the locals were wiped before return
+sm_assert `=("`r(mismatched)'" == "q11_rep_prim")' "r(mismatched) names the disagreeing item"
 sm_assert `=("`r(notmapped)'" == "q99_nothere")' "r(notmapped) names the declared item that is not in the map"
 
 * ---- the verdict is appended to the journal, not just printed ----
@@ -1420,7 +1420,7 @@ sm_assert `=(r(n) == 0)' "and carries no disagreement mark"
 sm_block 24 "the band chart, for the surveys the map is too small for"
 * ============================================================================
 * The flow map has a node budget and refuses past maxnodes() drawn columns,
-* which used to mean a 230-item instrument got no figure at all.  The band
+* so a 230-item instrument needs another figure.  The band
 * chart has no budget: one thin column per item, split into the three states,
 * stacking to the scope.  It answers a different question from the map --
 * where the instrument leaks, rather than who was asked what.
@@ -1513,7 +1513,7 @@ sm_assert `=(r(devmax) > 0)' "and the shortfall is reported rather than hidden"
 * ============================================================================
 sm_block 25 "responses(): the linear path grows visible splits"
 * ============================================================================
-* A survey without skip logic used to draw as a featureless chain of boxes.
+* A survey without skip logic draws as a single chain of boxes.
 * responses(k) adds each item's k most common answers to its box, as shares
 * of the people the item was put to, with the remainder pooled and the
 * declined share on its own row, so the single path still shows where the
@@ -1926,9 +1926,7 @@ cd ..
 * ============================================================================
 sm_block 28 "printed messages fit in 79 columns"
 * ============================================================================
-* REGRESSION: 0.8.5. The receipt legend's first line was 81 characters, so at
-* the default line size Stata broke it as "nonresponse cod" / "e.".  The
-* summaries are logged at linesize 79 (the batch default) and every output
+* The summaries are logged at linesize 79 (the batch default) and every output
 * line must arrive whole: a "> " line that does not follow a command echo is
 * Stata wrapping output.  Commands below stay under 77 characters so their
 * own echo never wraps.
