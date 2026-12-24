@@ -1,4 +1,4 @@
-# Stata traps found while writing mergemap and surveymap (all verified)
+# Notes on Stata programming from mergemap and surveymap
 
 1. Compound quotes: never expand a macro holding a lone quote char inside
    `"..."'; a stray `" or "' nests/closes and dies "too few quotes" r(132).
@@ -32,16 +32,16 @@
 12. syntax [if] validates the expression against the data in memory -- do
     not declare [if] for expressions meant for a journal; parse by hand if
     ever needed.
-13. mergemap run's dispatcher bug: never build an option list with a leading
-    comma and then append it after another comma.
+13. Never build an option list with a leading comma and then append it after
+    another comma.
 14. tempfile names are session-reused; a mkdir on a tempfile path needs
     retry suffixes.
 15. -datasignature-/-cf- across .dta writes: header timestamps differ at
     minute resolution; never byte-compare .dta files.
 16. Test assertions on HTML: <title> hover text keeps full phrases; assert
     drawn text with ">text" (inside a <text> element), not bare substrings.
-17. Version-gate everything at version 16; test on BOTH binaries before
-    calling anything done.
+17. Declare version 16 in every program, and test each release on the Stata
+    versions it supports.
 18. Value labels and variable labels belong to a DATASET, not to a session.
     A gate banded inside frame _smwork has its label only there, so
     `: value label x`, `: label lblname #` and `: variable label x` must all
@@ -65,8 +65,8 @@
     system-missing (never shown) out of both numerator and denominator.
 23. A mermaid subgraph's own `direction` is ignored the moment ANY node in
     it links outside the subgraph.  Every surveymap lane links out twice (up
-    to the gate, down to the merge), so the per-lane direction line was dead
-    code: the same map with the line present, absent, or set to the opposite
+    to the gate, down to the merge), so a per-lane direction line has no
+    effect: the same map with the line present, absent, or set to the opposite
     direction renders byte-identical PNG and SVG on mermaid-cli 11.16.0.
 24. Only a mermaid node ID named `end` breaks a flowchart; a quoted LABEL of
     "end" is fine, including immediately before a subgraph's closing `end`.
@@ -79,13 +79,11 @@
 26. rankSpacing is NOT a free win.  Tightening it from 50 to 35 takes ~12% off
     the printed height, but on a map with lane subgraphs it pulls the fan
     edges down through the lane titles, drawing a line through
-    "gate = category - n".  Measure legibility, not just pixel height: the
-    probe that recommended it measured height and missed this.
-27. Verify a citation before shipping it.  "Groves and Peytcheva (2008) found
-    the nonresponse rate explains 11% of the variance in bias" conflated two
-    real sources: the 59-study meta-analysis is theirs, but the 11% is
-    Groves (2006), across 235 estimates in 30 studies.  Both halves were
-    plausible and the sentence was wrong.
+    "gate = category - n".  Judge legibility as well as pixel height.
+27. Check every citation against its source.  The 59-study meta-analysis of
+    nonresponse bias is Groves and Peytcheva (2008); the finding that the
+    nonresponse rate explains 11% of the variance in bias is Groves (2006),
+    across 235 estimates in 30 studies.
 28. -graph export- to PNG can return 198 ("failed to export to the specified
     format") and leave a zero-byte file, for a graph that exports to SVG and
     PDF without complaint.  Observed on macOS console-mode (batch) Stata with
@@ -94,10 +92,10 @@
     the top level of a fresh session usually exports fine, and a graph save'd
     copy of the refused graph stays refused after graph use in a new session,
     so the refusal travels with the serialized graph rather than with the
-    session.  The renderer works around it (0.4.5): vector first, trap the
-    PNG, rebuild it from PDF via sips on a Mac.  While fixing it: GUI Stata
-    reports c(os) = "MacOSX" but the console build reports "Unix"; a Mac test
-    that must hold in batch mode has to read c(machine_type) instead.
+    session.  The renderer writes the vector file first, traps the PNG, and on
+    a Mac builds the PNG from a PDF with sips.  GUI Stata reports
+    c(os) = "MacOSX" but the console build reports "Unix", so a Mac test that
+    must work in batch mode reads c(machine_type) instead.
 29. -import delimited- GUESSES the encoding when none is named, and a
     mostly-ASCII journal with a few UTF-8 labels can read back as latin1,
     exploding every curly quote into mojibake.  Every journal read carries
@@ -107,16 +105,14 @@
     go through usubstr()/ustrlen()/ustrrpos(); cuts at ASCII delimiters found
     by strpos() are safe because the delimiter is single-byte.
 31. No apostrophe in a journal flags string.  The text passes through macro
-    quoting in every reader, and a lone quote aborts the run there -- the
-    battery itself crash-truncated at the first flags string carrying
-    "item's", silently reporting only the checks before the crash.  Check the
-    completion banner, not just the FAIL count.
+    quoting in every reader, and a lone quote ends the run there.  A test
+    file should print a completion line, so that a run that stops early is
+    not read as a pass.
 32. Stata resolves an ado under PLUS by its FIRST character: surveymap.ado
-    in plus/s/, but _sm_paths.ado in plus/_/.  Copying helpers into plus/s/
-    is a silent no-op -- which surveymap finds the new main file while every
-    _sm_ helper keeps loading stale from plus/_/.  Bit for real: a "synced"
-    install kept rendering with a pre-0.4.6 _sm_renderhtml.  Sync underscore
-    files to plus/_/, and verify with  which _sm_paths  not with  ls.
+    in plus/s/, but _sm_paths.ado in plus/_/.  Helpers copied into plus/s/
+    are not used: which surveymap finds the new main file while every _sm_
+    helper still loads from plus/_/.  Copy underscore files to plus/_/, and
+    check with  which _sm_paths  rather than  ls.
 33. Subprograms defined inside surveymap.ado are NOT callable from another
     ado file, even while surveymap is loaded (empirical: program list says
     not found).  A helper .ado that needs _sm_wrow or _sm_wsum carries its
@@ -128,5 +124,4 @@
     respondent silently pools into "other" with rc 0.  Compare against the
     matrix element directly (v == R[1,1] evaluates exactly, and matrices
     are visible inside frame prefixes); derive display text with
-    strofreal(R[1,1], "%12.0g").  Found by the adversarial review, not by
-    the conservation invariant, which the misclassification satisfies.
+    strofreal(R[1,1], "%12.0g").

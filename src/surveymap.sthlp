@@ -280,9 +280,9 @@ do-file rather than reading it by eye:{p_end}
 
 {pstd}
 You will also find the verdict in the journal, so somebody who opens the file
-months later can see that the check ran. Anything other than zero means the map
-is not a partition of the sample and no count built on it is reliable; report it as a
-bug.{p_end}
+months later can see that the check ran. Anything other than zero means that the
+three counts do not add to the sample, so do not use the map's counts, and please
+write to eric.a.booth@gmail.com.{p_end}
 
 
 {marker realfile}{...}

@@ -481,7 +481,7 @@ cd gallery
 do runall.do
 ```
 
-Two checks run outside Stata, because a broken picture is not a Stata error. A layout bug writes coordinates the browser draws without any error, so `check_map_geometry.py` reads the coordinates back out and fails any map with a box off the canvas, two boxes on top of each other, or a lane heading with nothing under it. `check_embed_scoping.py` fails any fragment containing an unscoped selector, a script, or a page wrapper.
+Two checks of the pages run outside Stata. `check_map_geometry.py` reads the coordinates of a map and reports a box off the canvas, two boxes on top of each other, or a lane heading with nothing under it. `check_embed_scoping.py` reports a fragment that contains an unscoped selector, a script, or a page wrapper.
 
 ```bash
 python3 tests/svgcheck/check_map_geometry.py gallery/*.html
