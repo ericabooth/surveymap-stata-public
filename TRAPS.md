@@ -1,4 +1,4 @@
-# Stata traps every builder must respect (learned on mergemap, all verified)
+# Stata traps found while writing mergemap and surveymap (all verified)
 
 1. Compound quotes: never expand a macro holding a lone quote char inside
    `"..."'; a stray `" or "' nests/closes and dies "too few quotes" r(132).
@@ -101,7 +101,7 @@
 29. -import delimited- GUESSES the encoding when none is named, and a
     mostly-ASCII journal with a few UTF-8 labels can read back as latin1,
     exploding every curly quote into mojibake.  Every journal read carries
-    encoding("utf-8") explicitly; caught by the TVP vendor labels.
+    encoding("utf-8") explicitly.
 30. substr()/strlen() count BYTES.  Truncating label text with them can split
     a multibyte character and leave an invalid byte in the page.  Label cuts
     go through usubstr()/ustrlen()/ustrrpos(); cuts at ASCII delimiters found

@@ -1,4 +1,4 @@
-# surveymap design (v0.1.0)
+# surveymap: the original design note, written for version 0.1.0
 
 Author: Eric Booth.  Sibling of mergemap: journal-first architecture, the same
 output media, documentation and testing conventions.
@@ -146,18 +146,3 @@ lane heading gets a line drawn through it. Height is worth less than a legible
 label. `curve: linear` WAS adopted: straight edges, because a path-following
 diagram is read by tracing an edge and uniform curvature measurably hurts that
 (Xu et al. 2012, IEEE TVCG 18(12):2449-2456).
-
-## House rules (binding)
-
-- Stata 16 floor, both test binaries:
-  /Applications/Stata/StataMP.app/Contents/MacOS/stata-mp        (16.1)
-  /Applications/StataNow/StataMP.app/Contents/MacOS/stata-mp     (19.5)
-- Never touch the user's data: work in frames, tempfiles, preserve.
-- No c(sortseed)/c(sortrngstate) (absent on 16.1); set seed only in demo
-  fixtures.
-- HTML: self-contained page, inline SVG, zero <script>, scoped CSS in embed
-  fragments (.sm- prefix), accent #4a6d8c, !! never colour alone, tooltips
-  keep the full record, one line per fact, click-to-open via
-  {stata _sm_open:...} + $SM_LASTOUT, NEVER {browse "file://...} (aborts
-  Stata on macOS).
-- No AI attribution anywhere: files, headers, commits, metadata.

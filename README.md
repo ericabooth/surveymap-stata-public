@@ -32,7 +32,7 @@ ssc install surveymap
 To install the development version from this repository instead:
 
 ```stata
-net install surveymap, from("https://raw.githubusercontent.com/ericabooth/surveymap-stata-public/main/") replace force
+net install surveymap, from("https://raw.githubusercontent.com/ericabooth/surveymap-stata-public/main/") replace
 discard
 which surveymap
 help surveymap
@@ -48,7 +48,7 @@ Requires Stata 16 or later (the frames era). The map it writes is a self-contain
 surveymap demo
 ```
 
-Writes a 600-person survey with a consent question, a party question, and a voting question that routes non-voters around the reason-for-not-voting item; scans it; prints the receipt; and prints the commands to run next.
+Writes a 600-person survey with a consent question, an age question, a party question, and a voting question that routes voters around the reason-for-not-voting item; scans it; prints the receipt; and prints the commands to run next.
 
 ## The receipt
 
@@ -120,7 +120,7 @@ surveymap paths q1 q2 q3 if inlist(party, 2, 3) & age > 40
 surveymap, profile(declined)
 ```
 
-Every HTML page includes **How to read this map, step by step**, generated with the survey's own item and gate names, plus the full record as a table.
+Every HTML page includes **How to read this map, step by step**, generated with the survey's own item and gate names. The map page adds the full record as a table; the paths page lists its largest flows and most common complete paths.
 
 ## Pointing it at a real survey file
 
@@ -137,8 +137,8 @@ surveymap [pweight=wtfinal], exclude(respid interviewer) nostrings
 `pweight`s are allowed, and both counts are kept because each serves a different purpose. The unweighted count describes the people interviewed, which is the honest denominator for who was asked what. The weighted count describes the estimate. The journal gains `w_asked`, `w_answered` and `pct_answered_w`; the receipt gains a `wtd%` column.
 
 ```
-   #  item         answered      declined    not shown      wtd%    routed around by
-   4  Q8              294        (26.8%)       0     805     28.4   Q7==0
+   #  item         answered      declined    not shown   wtd%   routed around by
+   4  Q8                  294 (26.8%)       0     805     28.4  Q7==0
 ```
 
 A respondent whose weight is zero leaves the scope, exactly as they leave a weighted estimate, so the respondent count becomes the positive-weight base. The weight itself is never mapped as an item.
@@ -218,42 +218,54 @@ What it shows you instead is `profile(refused)` against `profile(dontknow)`. Sho
 
 ## It renders on GitHub, too
 
-`export(mermaid)` writes text that GitHub, Quarto and VS Code render as the diagram, so a README or a report needs no image file to keep in sync. This block is the command's own output, pasted:
+`export(mermaid)` writes text that GitHub, Quarto and VS Code render as the diagram, so a README or a report needs no image file to keep in sync. This block is the command's own output, pasted without its first two lines, which set the style and record the date:
 
 ```mermaid
 flowchart LR
-  classDef default fill:#ffffff,stroke:#606060,color:#202020;
-  classDef smghost fill:#ffffff,stroke:#909090,stroke-dasharray: 5 4,color:#707070;
-  classDef smwarn fill:#ffffff,stroke:#4a6d8c,stroke-width:2.5px,color:#202020;
-  n1["q5_voted<br/>1,133 (94.4%)"]
+  accTitle: surveymap flow of the vote-turnout branch
+  accDescr {
+    1,200 respondents, 4 items, 1 gate. Items run left to right in questionnaire order. A gate fans the sample into lanes that rejoin the spine at the end of its segment. A dashed node is a cell the lane was routed around. Two exclamation marks flag a warning.
+  }
+  classDef default fill:#ffffff,stroke:#5a5a5a,color:#1a1a1a,stroke-width:1px;
+  classDef smghost fill:#fbfbfb,stroke:#b0b0b0,stroke-dasharray: 5 4,color:#8a8a8a,stroke-width:1px;
+  classDef smwarn fill:#ffffff,stroke:#4a6d8c,stroke-width:2px,color:#1a1a1a;
+  classDef smgate fill:#eef2f6,stroke:#4a6d8c,stroke-width:1.5px,color:#1a1a1a;
+  n1{{"q5_voted<br/>1,133 (94.4%)"}}
+  subgraph SG1x1["q5_voted = No · 533"]
   n2v1["q6_whovote<br/>skipped"]
   n3v1["q7_whynot<br/>507 (95.1%)"]
+  end
+  subgraph SG1x2["q5_voted = Yes · 600"]
   n2v2["q6_whovote<br/>578 (96.3%)"]
   n3v2["q7_whynot<br/>skipped"]
+  end
+  subgraph SG1x3["q5_voted = no answer · 67"]
   n2v3["q6_whovote<br/>skipped"]
   n3v3["q7_whynot<br/>skipped"]
+  end
   n4["q8_approve<br/>1,053 (87.8%)<br/>!! nonresp 108"]
-  n1 -- "q5_voted = No - 533" --> n2v1
+  n1 --> n2v1
   n2v1 --> n3v1
   n3v1 --> n4
-  n1 -- "q5_voted = Yes - 600" --> n2v2
+  n1 --> n2v2
   n2v2 --> n3v2
   n3v2 --> n4
-  n1 -- "q5_voted = no answer - 67" --> n2v3
+  n1 --> n2v3
   n2v3 --> n3v3
   n3v3 --> n4
+  class n1 smgate;
   class n2v1,n3v2,n2v3,n3v3 smghost;
   class n4 smwarn;
 ```
 
 
-`layout(vertical)` writes the same map turned on its side, with one `subgraph` swimlane per lane. A report page scrolls down, so this is usually the one you want in a document; the horizontal default suits a slide.
+`layout(vertical)` writes the map turned on its side. In both layouts each lane is a labelled `subgraph`. A report page scrolls down, so the vertical map is usually the one you want in a document; the horizontal default suits a slide. The example below starts two questions earlier.
 
 ```mermaid
 flowchart TB
   accTitle: surveymap flow of the vote-turnout branch
   accDescr {
-    1,200 respondents, 6 items, 1 gate. Items run top to bottom in questionnaire order; a gate fans the sample into lanes that rejoin the spine at the end of its segment. A dashed node is a cell the lane was routed around. Two exclamation marks flag a warning.
+    1,200 respondents, 6 items, 1 gate. Items run top to bottom in questionnaire order. A gate fans the sample into lanes that rejoin the spine at the end of its segment. A dashed node is a cell the lane was routed around. Two exclamation marks flag a warning.
   }
   classDef default fill:#ffffff,stroke:#5a5a5a,color:#1a1a1a,stroke-width:1px;
   classDef smghost fill:#fbfbfb,stroke:#b0b0b0,stroke-dasharray: 5 4,color:#8a8a8a,stroke-width:1px;
@@ -318,18 +330,18 @@ surveymap draw, export(mermaid) saving(flow) replace  // text GitHub renders its
 surveymap draw, export(png) saving(figures/flow)      // a figure for a paper
 ```
 
-The files surveymap names for you (`survey_journal.tsv`, `surveymap_map.html` and its `.mmd`/`.png` siblings, `surveymap_paths.tsv`/`.html`, `surveymap_tracker.xlsx`) are overwritten on every scan, draw or export, so you can rescan and redraw freely. A file you name with `out()` or `saving()` needs `replace` before surveymap will write over it.
+The files surveymap names for you (`survey_journal.tsv`, `surveymap_map.html` and its `.mmd`/`.png` siblings, `surveymap_paths.tsv`/`.html`, `surveymap_tracker.xlsx`) are overwritten on every scan, draw or export, so you can rescan and redraw freely. A file you name with `out()` or `saving()` needs `replace` before surveymap will write over it. `surveymap band` is the exception: it always overwrites the file named in `saving()`.
 
 Items run left to right on a spine, each box showing the name, the label, and the count and percent who answered, with `!!` on items where the declines come to more than 5 percent of the respondents in scope. Where a gate splits the sample the spine fans into lanes; a dashed grey box is an item that lane was routed around. The lanes rejoin at a dot and the spine continues. Hover any box for its full record.
 
-**Which way it runs.** `layout(vertical)` turns the map on its side: items run down the page and a gate spreads its lanes across it, one column per lane.
+**Which way it runs.** `layout(vertical)` turns the map on its side: items run down the page and a gate spreads its lanes across it, one column per lane. It applies to `export(html)` and `export(mermaid)`; a PNG or SVG figure is always drawn left to right.
 
 ```stata
 surveymap draw, layout(vertical) saving(flow_tall.html) replace
 surveymap draw, export(mermaid) layout(vertical) saving(flow_tall) replace
 ```
 
-Use it when the map is going into a report or a README, because a page scrolls down and a long instrument is taller than any screen is wide. The horizontal default suits a slide and a wide monitor. In mermaid the vertical map draws each lane as a labelled `subgraph`, so the grouping is drawn rather than inferred from where the boxes are placed. Both layouts read the same journal, so you can write one of each without rescanning.
+Use it when the map is going into a report or a README, because a page scrolls down and a long instrument is taller than any screen is wide. The horizontal default suits a slide and a wide monitor. In mermaid, both layouts draw each lane as a labelled `subgraph`, so the grouping is drawn rather than inferred from where the boxes are placed. Both layouts read the same journal, so you can write one of each without rescanning.
 
 **Where the lanes are drawn.** A mermaid file declares the lanes lane 1 first, but the order they are *drawn* in is set by whichever mermaid renderer displays it, and renderers disagree: mermaid-cli and GitHub lay the same file out in opposite orders. Every lane is therefore labelled with the answer that opened it, and nothing depends on where it is drawn. When you need a fixed order, as you do for a banded gate whose lanes run low to high, use the HTML map or the `export(png)` figure, which `surveymap` lays out itself rather than leaving to a third-party renderer.
 
@@ -372,7 +384,7 @@ When `saving()` names a bitmap (`.png`, `.tif`, `.gif` or `.jpg`), the file is 2
 surveymap band journal.tsv, saving(leaks.png) width(3600) replace
 ```
 
-**Every column is drawn from the three counts, never from a hard-coded 100.** A journal whose counts don't add to the sample produces a short column rather than a misleading full one, and `r(devmax)` reports the largest shortfall. On a journal this package wrote, expect zero, because the scan checks the same arithmetic.
+**Every column is drawn from the three counts.** When a journal's counts don't add to the sample, `band` prints a warning, draws every column over that item's own total instead of the sample, says so in the note, and returns the largest gap in `r(devmax)`. On a journal this package wrote, expect zero, because the scan checks the same arithmetic.
 
 ## The Excel tracker
 
@@ -427,7 +439,7 @@ A varlist chooses which items to map; the columns keep their dataset order eithe
 | `r(N_unbalanced)` | items whose three counts do not add to the sample; assert this is 0 |
 | `r(N_mismatch)`, `r(mismatched)`, `r(notmapped)` | after `verify()`: declared gates the counts contradict, and which items |
 | `r(n_sequences)`, `r(n_unique)` | after `paths`: distinct complete sequences, and interviews on unique routes |
-| `r(nitems)`, `r(devmax)` | after `band`: columns drawn, and the largest shortfall on any column (assert 0) |
+| `r(nitems)`, `r(devmax)` | after `band`: columns drawn, and the largest gap between an item's three counts and the sample (assert 0) |
 | `r(journal)`, `r(gates)` | the journal file, and the gate variables drawn |
 | `r(output)`, `r(file)` | after `draw`: the file it wrote; after `export`: the tracker it wrote |
 
@@ -451,7 +463,7 @@ A varlist chooses which items to map; the columns keep their dataset order eithe
 | `tests/` | the regression battery, the fake-survey fixture, and the fragment-scoping check |
 | `gallery/` | every example output, regenerated from scratch by `gallery/runall.do` |
 | `proto/` | the journal schema and the contract fixtures every reader is tested against |
-| `images/` | the screenshot in this README |
+| `images/` | the screenshots in this README |
 
 ## Testing
 
@@ -460,7 +472,7 @@ cd tests
 do surveymap_pkgtest.do
 ```
 
-The battery runs 441 checks across 28 blocks on Stata 16.1 and on the current release, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of all four renderers, the pixel width of every PNG `width()` sets, the Excel tracker, the fragment's scoping, and both directions of the `datadictionary` bridge.
+The battery runs 441 checks across 29 blocks on Stata 16.1 and on the current release, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of the HTML and mermaid maps, the pixel width of every PNG `width()` sets, the Excel tracker, the fragment's scoping, and both directions of the `datadictionary` bridge.
 
 The gallery is a second, coarser test: it rebuilds every example artifact from one fake survey and counts its own failures, because a Stata do-file can abort and still leave the runner reporting success.
 
@@ -485,6 +497,5 @@ A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Pr
 
 ## Author and license
 
-Eric A. Booth. MIT licensed; see [LICENSE](LICENSE).
-Sr Researcher, Texas 2036.org
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com). MIT licensed; see [LICENSE](LICENSE).
 Issues and suggestions: [github.com/ericabooth/surveymap-stata-public/issues](https://github.com/ericabooth/surveymap-stata-public/issues)

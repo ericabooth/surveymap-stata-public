@@ -19,7 +19,7 @@
 *   6. mermaid text            g_map.mmd / .md
 *   7. PNG and SVG figures     g_fig.png / g_fig.svg
 *   8. the Excel tracker       g_tracker.xlsx
-*   9. a verify run            g_verify.log against a declared skip table
+*   9. a verify run            g_verify.tsv against a declared skip table
 *  10. gallery.html            an index of everything above
 *
 * Every path here is relative to gallery/, and nothing outside it is written.
@@ -272,7 +272,7 @@ file write `gh' `"<p><a href="g_tracker.xlsx">g_tracker.xlsx</a></p>"' _n
 
 file write `gh' "<h2>Checking the map against a questionnaire</h2>" _n
 file write `gh' "<p>The declared table here has one deliberately wrong row, so the run shows what a disagreement looks like.</p>" _n
-file write `gh' `"<p><a href="g_declared.csv">g_declared.csv</a> &#183; <a href="runall.log">runall.log</a></p>"' _n
+file write `gh' `"<p><a href="g_declared.csv">g_declared.csv</a> &#183; <a href="g_verify.tsv">g_verify.tsv</a></p>"' _n
 
 file write `gh' "<h2>How to rebuild it</h2>" _n
 file write `gh' `"<p><code>cd gallery</code> then <code>stata-mp -b do runall.do</code>, and read <code>runall.log</code>. The log ends with a pass or fail count; the exit status is not the check.</p>"' _n

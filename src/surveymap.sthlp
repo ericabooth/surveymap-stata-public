@@ -70,7 +70,7 @@ And keep the numbers as a workbook:{p_end}
 {pstd}
 The development version installs from the GitHub repository:{p_end}
 
-{phang2}{cmd:. net install surveymap, from("https://raw.githubusercontent.com/ericabooth/surveymap-stata-public/main/") replace force}{p_end}
+{phang2}{cmd:. net install surveymap, from("https://raw.githubusercontent.com/ericabooth/surveymap-stata-public/main/") replace}{p_end}
 
 {pstd}
 {cmd:surveymap} needs Stata 16 or later and installs nothing else. The HTML map
@@ -106,7 +106,7 @@ opens in any browser with no internet connection.{p_end}
 {cmd:surveymap band} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
 {opt ti:tle(text)} {opt sub:title(text)} {opt not:e(text)} {opt names(spec)} {opt nn:ames(#)}
 {opt area} {opt bar} {opt areamin(#)} {opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}
-{opt wid:th(#)} {opt name(text)} {opt nolegend} {opt replace}]
+{opt wid:th(#)} {opt name(text)} {opt replace}]
 
 {p 8 17 2}
 {cmd:surveymap export} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
@@ -127,7 +127,8 @@ opens in any browser with no internet connection.{p_end}
 {synoptline}
 {synopt :{opt demo}}write a small survey, scan it, and show the output{p_end}
 {synopt :{opt scan}}read the data and write the journal {it:(the default)}{p_end}
-{synopt :{opt draw}}draw the flow map: a browser page, or mermaid text{p_end}
+{synopt :{opt paths}}the response braid: one column of answers per item, with ribbons between them{p_end}
+{synopt :{opt draw}}draw the flow map: a browser page, mermaid text, or a PNG or SVG figure{p_end}
 {synopt :{opt band}}the band chart: one column per item, for a long instrument{p_end}
 {synopt :{opt export}}the tracker: {cmd:.xlsx}, {cmd:.dta}, or {cmd:.csv}{p_end}
 {synopt :{opt receipt}}reprint the receipt from a saved journal{p_end}
@@ -684,7 +685,8 @@ The files {cmd:surveymap} names for you are overwritten every time without
 the {cmd:paths} journal and page, and the export's {cmd:surveymap_tracker.xlsx}.
 That lets you rescan and redraw as often as you like. A file you name with
 {opt out()} or {opt saving()} is yours, and {cmd:surveymap} will not write over
-it unless you add {opt replace}.{p_end}
+it unless you add {opt replace}. {cmd:surveymap band} is the exception: it always
+overwrites the file named in {opt saving()}.{p_end}
 
 {synoptset 22 tabbed}{...}
 {synopt :{opt export(html)}}a self-contained page: no internet, no JavaScript {it:(the default)}{p_end}
@@ -731,9 +733,11 @@ after the gate. A party question asked early can gate primary-turnout questions 
 {pstd}
 {bf:Which way it runs.} {opt layout(vertical)} turns the map on its side: items
 run down the page and a gate spreads its lanes across it, one column per lane.
+It applies to {cmd:export(html)} and {cmd:export(mermaid)}; a {cmd:png} or
+{cmd:svg} figure is always drawn left to right.
 Choose vertical for a report or a README, because a page scrolls downward and a
 long instrument is taller than any screen is wide. Choose the horizontal default
-for a slide or a wide monitor. A vertical mermaid map puts each lane in a
+for a slide or a wide monitor. A mermaid map, in either layout, puts each lane in a
 labelled {cmd:subgraph}, so a reader sees the grouping drawn rather than
 inferring it from where the boxes are placed. Both layouts read the same journal, so
 write one of each without rescanning:{p_end}
@@ -806,7 +810,9 @@ set {opt width(#)}, from 400 to 8000, as for {cmd:draw}. A bad value stops
 {phang2}{cmd:. surveymap band journal.tsv, saving(leaks.png) width(3600) replace}{p_end}
 
 {pstd}
-{bf:Every column comes from the three counts, never from a hard-coded 100.} So a journal whose counts do not add to the sample gives you a visibly short column rather than a full one. Read the largest shortfall, in
+{bf:Every column comes from the three counts.} When a journal's counts do not add
+to the sample, {cmd:band} prints a warning and draws every column over that item's
+own total instead of the sample. Read the largest gap, in
 respondents, from {cmd:r(devmax)}, and assert it the way you assert
 {cmd:r(N_unbalanced)} after a scan. Expect zero on any journal
 {cmd:surveymap} wrote, since the scan checks the same arithmetic; the check is
@@ -926,7 +932,7 @@ want the small categories back.{p_end}
 
 {synoptset 26 tabbed}{...}
 {synopt :{opt exp:ort(html|mermaid|png|svg)}}the medium; default {cmd:html}{p_end}
-{synopt :{opt lay:out(horizontal|vertical)}}which way the questionnaire runs; default {cmd:horizontal}{p_end}
+{synopt :{opt lay:out(horizontal|vertical)}}which way the questionnaire runs in {cmd:html} and {cmd:mermaid}; default {cmd:horizontal}. {cmd:png} and {cmd:svg} are always horizontal{p_end}
 {synopt :{opt sav:ing(filename)}}where to write it{p_end}
 {synopt :{opt high:light(spec)}}on a paths journal, redraw with this highlight; see {help surveymap##paths:The paths subcommand}{p_end}
 {synopt :{opt name(text)}}what to call the survey on the page{p_end}
@@ -961,9 +967,8 @@ want the small categories back.{p_end}
 {synopt :{opt areamin(#)}}switch from bars to area above this many items; default {cmd:60}{p_end}
 {synopt :{opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}}figure inches and text scaling{p_end}
 {synopt :{opt wid:th(#)}}a bitmap's width in pixels, a whole number from 400 to 8000; default {cmd:2400}. Ignored, with a note, when {opt saving()} names a vector file{p_end}
-{synopt :{opt nolegend}}leave the legend off{p_end}
 {synopt :{opt name(text)}}the Stata graph name{p_end}
-{synopt :{opt replace}}overwrite existing output{p_end}
+{synopt :{opt replace}}accepted, as in the other subcommands; {cmd:band} overwrites the file named in {opt saving()} with or without it{p_end}
 {synoptline}
 {p2colreset}{...}
 
@@ -981,9 +986,9 @@ Force {opt bar} above 60 items when you need columns a reader can count and can 
 Writes a 600-person survey and its journal into {cmd:./surveymap_demo}, prints
 the receipt, and offers the drawing commands as clickable links. Name a folder
 as {it:foldername} or in {opt folder()} to put it somewhere else (in double
-quotes when the name contains a space: {cmd:surveymap demo "my demo"}), and add
-{opt replace} to reuse a folder you have already written to. It leaves the data
-in memory alone.{p_end}
+quotes when the name contains a space: {cmd:surveymap demo "my demo"}). A folder
+the demo wrote before is refreshed in place; add {opt replace} to write into an
+existing folder that contains other files. It leaves the data in memory alone.{p_end}
 {pstd}{bf:A worked response braid, on data that come with Stata}{p_end}
 
 {pstd}
@@ -1150,7 +1155,7 @@ output. Every figure it gives you is a count or a share of a count.{p_end}
 {synopt:{cmd:r(n_sequences)}}after {cmd:paths}: distinct complete answer sequences{p_end}
 {synopt:{cmd:r(n_unique)}}after {cmd:paths}: interviews on unique complete routes{p_end}
 {synopt:{cmd:r(nitems)}}after {cmd:band}: columns drawn{p_end}
-{synopt:{cmd:r(devmax)}}after {cmd:band}: largest shortfall in respondents on any column; assert this is 0{p_end}
+{synopt:{cmd:r(devmax)}}after {cmd:band}: largest gap, in respondents, between an item's three counts and the sample; assert this is 0{p_end}
 {p2col 5 22 26 2: Macros}{p_end}
 {synopt:{cmd:r(journal)}}path to the journal file{p_end}
 {synopt:{cmd:r(gates)}}the gate variables drawn{p_end}

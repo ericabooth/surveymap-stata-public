@@ -27,11 +27,11 @@ h1 { font-size: 19px; margin: 0 0 2px 0; font-weight: 600; }
 <h1>How the answers flow, item by item</h1>
 <div class="sm-g-paths-hl">
 <p class="sm-cap"><b>1,200 respondents</b>, each counted once in every column &#183; journal: g_paths.tsv</p>
-<p class="sm-leg">a column is one item; a block is one answer, sized by how many gave it; a ribbon joins two answers on consecutive items, sized by how many gave both; hover anything for exact counts</p>
+<p class="sm-leg">A column is one item. A block is one answer, sized by how many gave it. A ribbon joins two answers on consecutive items, sized by how many gave both. Hover anything for exact counts.</p>
 <p class="sm-cap"><b>highlighted:</b> the 2 most common complete paths, together 15.1% of respondents; every other ribbon is faded, and the picked paths print bold in the table below.</p>
 <div class="sm-wrap">
 <svg class="sm-svg" viewBox="0 0 836 647" width="836" height="647" xmlns="http://www.w3.org/2000/svg" role="img">
-<desc>Response-flow map of 4 survey items for 1,200 respondents. Each item is a column of blocks, one per common answer plus other answers and no answer; ribbons between columns carry the respondents who gave both answers.</desc>
+<desc>Response-flow map of 4 survey items for 1,200 respondents. Each item is a column of blocks, one per common answer plus other answers and no answer. Ribbons between columns show the respondents who gave both answers.</desc>
 <path class="sm-fp" d="M 30 96 C 123 96 123 96 216 96 L 216 256 C 123 256 123 256.1 30 256.1 Z" fill="#39566e" fill-opacity=".78" stroke="#39566e" stroke-width=".8">
 <title>q1_consent Yes -> q3_party Democrat
 384 of 1,200 (32.0% of respondents in scope)
@@ -288,11 +288,11 @@ h1 { font-size: 19px; margin: 0 0 2px 0; font-weight: 600; }
 </table>
 <details class="sm-read" open="open"><summary><b>How to read this map, step by step</b></summary><ol class="sm-rdl">
 <li>Start at the left. The first column is <b>q1_consent</b>. The column stacks all 1,200 respondents: each colored block is one answer, its label gives the share who gave it, and the top block here is <b>Yes</b> at 96.8%. Light grey blocks collect everyone with no answer recorded on that item.</li>
-<li>Follow a ribbon to the right. A ribbon connects an answer on one item to an answer on the next, and its thickness is the number of people who gave both. Hovering a ribbon shows the exact count. Where a block fans out into several ribbons, the sample is splitting; where ribbons converge on one block, paths are merging.</li>
-<li>Blocks labelled <i>other answers</i> pool everything past the 3 most common. Nothing is dropped: every respondent sits in exactly one block of every column, so each column adds back to 1,200.</li>
-<li>Each line of the table under the figure is one complete path from the first item to the last, with the number and share of respondents who took exactly that path. The ribbons above join two items at a time; the table lines run the whole way across.</li>
+<li>Follow a ribbon to the right. A ribbon connects an answer on one item to an answer on the next, and its thickness is the number of people who gave both. Hovering a ribbon shows the exact count. Where a block fans out into several ribbons, the sample is splitting. Where ribbons converge on one block, paths are merging.</li>
+<li>Blocks labelled <i>other answers</i> pool everything past the 3 most common. Nothing is dropped: every respondent is in exactly one block of every column, so each column adds back to 1,200.</li>
+<li>Each line of the table under the figure is one complete path from the first item to the last, with the number and share of respondents who took exactly that path. The ribbons above join two items at a time. The table lines run the whole way across.</li>
 </ol></details>
-<p class="sm-foot">Reading rule: counts are unweighted respondents in scope. A ribbon is the number of people who gave that pair of answers on two consecutive items; a table line is the number who took that complete path. <i>no answer recorded</i> includes people the routing never showed the item, which item data cannot separate from a decline. Drawn by surveymap from g_paths.tsv; the journal has a weighted count column when the scan was weighted.</p>
+<p class="sm-foot">Reading rule: counts are unweighted respondents in scope. A ribbon is the number of people who gave that pair of answers on two consecutive items. A table line is the number who took that complete path. <i>no answer recorded</i> includes people the routing never showed the item, which item data cannot separate from a decline. Drawn by surveymap from g_paths.tsv. The journal has a weighted count column when the scan was weighted.</p>
 </div>
 </body>
 </html>
