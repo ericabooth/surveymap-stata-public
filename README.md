@@ -143,7 +143,7 @@ surveymap [pweight=wtfinal], exclude(respid interviewer) nostrings
 
 A respondent whose weight is zero leaves the scope, exactly as they leave a weighted estimate, so the respondent count becomes the positive-weight base. The weight itself is never mapped as an item.
 
-The map follows the same convention: **unweighted counts, weighted percentages**, and the caption states which is which, so a reader can tell a weighted map from an unweighted one.
+The map follows the same convention: **unweighted counts, weighted answer rates**. The caption of the map says so, which lets a reader tell a weighted map from an unweighted one. The share printed on each lane is unweighted.
 
 ## Checking the map against the questionnaire
 

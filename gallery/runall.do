@@ -253,8 +253,8 @@ file write `gh' "<h2>The other two starting points</h2>" _n
 file write `gh' "<p>These pages draw the spine map with each item&#8217;s common answers inside its box, and the same map cut to one subgroup with the scope stated on the page.</p>" _n
 file write `gh' `"<p><a href="g_responses.html">g_responses.html</a> &#183; <a href="g_scoped.html">g_scoped.html</a> &#183; <a href="g_profile.html">g_profile.html</a> (lanes by respondent behaviour)</p>"' _n
 
-file write `gh' "<h2>The same map as a figure</h2>" _n
-file write `gh' "<p>Stata&#8217;s own graph engine draws it, for a paper or a slide.</p>" _n
+file write `gh' "<h2>A shorter map as a figure</h2>" _n
+file write `gh' "<p>Stata&#8217;s own graph engine draws the map, for a paper or a slide. This one covers seven of the items and all 1,200 people.</p>" _n
 file write `gh' `"<p><img src="g_fig.png" alt="surveymap figure" /></p>"' _n
 file write `gh' `"<p><a href="g_fig.png">g_fig.png</a> &#183; <a href="g_fig.svg">g_fig.svg</a></p>"' _n
 
