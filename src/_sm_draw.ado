@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_draw -- dispatcher behind -surveymap draw-.  Resolves which journal to
 *! draw, picks the renderer from export(), applies the read-time prune rules,
 *! and handles the open-in-browser courtesy for HTML output.
@@ -161,7 +161,7 @@ program define _sm_draw, rclass
     _sm_jprune using `"`jfile'"', `po' `noprune'
     local jfile  `"`s(jfile)'"'
     local nfold  = `s(n_folded)'
-    return local journal `"`jfile'"'
+    return local journal `"`jorig'"'
     return scalar folded = `nfold'
     * the page and the mermaid header name the journal; when a pruned copy
     * is drawn they should still name the journal you gave
@@ -192,6 +192,9 @@ program define _sm_draw, rclass
         if "`width'" != ""  local o `"`o' width(`width')"'
         local o `"`o' layout(`layout')"'
         _sm_rendertw using `"`jfile'"', saving(`"`stub'"') `o'
+        if inlist(strlower(substr(`"`stub'"', -4, .)), ".png", ".svg") {
+            local stub = substr(`"`stub'"', 1, strlen(`"`stub'"') - 4)
+        }
         return local output `"`stub'.`export'"'
         exit
     }
@@ -201,6 +204,12 @@ program define _sm_draw, rclass
     if `"`stub'"' == "" local stub "surveymap_map"
     _sm_rendertext using `"`jfile'"', saving(`"`stub'"') name(`jname') ///
         layout(`layout') `drep'
+    if strlower(substr(`"`stub'"', -4, .)) == ".mmd" {
+        local stub = substr(`"`stub'"', 1, strlen(`"`stub'"') - 4)
+    }
+    if strlower(substr(`"`stub'"', -3, .)) == ".md" {
+        local stub = substr(`"`stub'"', 1, strlen(`"`stub'"') - 3)
+    }
     return local output `"`stub'.mmd"'
 end
 

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
+{* *! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}

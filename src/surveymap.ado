@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! surveymap: map how respondents moved through a survey
 *!
 *! The data in memory are a survey: one row per respondent, one column per
@@ -145,6 +145,8 @@ program define surveymap, rclass
             di as err "    surveymap [pweight=w1], ..."
             exit 198
         }
+        * an abbreviated name is written out, so the item list can leave it out
+        unab wvar : `wvar'
     }
 
     if _N == 0 {
@@ -200,6 +202,13 @@ program define surveymap, rclass
     if !_rc & "`replace'" == "" {
         di as err `"file `out' already exists; specify replace"'
         exit 602
+    }
+    if `"`verify'"' != "" {
+        capture confirm file `"`verify'"'
+        if _rc {
+            di as err `"surveymap verify: `verify' not found"'
+            exit 601
+        }
     }
 
     * ---- the items, in dataset column order ------------------------------
@@ -325,6 +334,33 @@ program define surveymap, rclass
         frame `smwork' {
             _sm_wsum "`wvar'" "1"
             local WTOT "`s(o)'"
+        }
+    }
+
+    * A value such as .1 stored as float is not the .1 a macro holds, so an
+    * item with fractional codes is held as double at its displayed value in
+    * the working copy; every comparison with a code or a break then finds
+    * its respondents.  The journal reports the type the item has in your data.
+    local types ""
+    frame `smwork' {
+        foreach v of local vlist {
+            local ty : type `v'
+            local types "`types' `ty'"
+            if !inlist("`ty'", "float", "double") continue
+            quietly count if `v' != int(`v') & !missing(`v')
+            if r(N) == 0 continue
+            tempvar dv
+            quietly gen double `dv' = `v'
+            quietly replace `dv' = real(strofreal(`v', "%16.0g")) if !missing(`v')
+            quietly replace `dv' = real(strofreal(`v', "%9.0g")) ///
+                if !missing(`v') & float(real(strofreal(`v', "%9.0g"))) == `v'
+            * recast would read a backtick in the variable label as a macro
+            mata: _sm_vl = st_varlabel("`v'")
+            quietly recast double `v'
+            mata: st_varlabel("`v'", _sm_vl)
+            mata: mata drop _sm_vl
+            quietly replace `v' = `dv'
+            quietly drop `dv'
         }
     }
 
@@ -628,6 +664,9 @@ program define surveymap, rclass
         local r_`: list posof "`v'" in vlist' = `nr'
         local s_`: list posof "`v'" in vlist' = `sys'
         local t_`: list posof "`v'" in vlist' `"`ty'"'
+        if "`v'" != "`pvname'" {
+            local t_`: list posof "`v'" in vlist' : word `=`pos' - ("`pvname'" != "")' of `types'
+        }
         local str_`: list posof "`v'" in vlist' = `isstr'
         frame `smwork': local vlb : variable label `v'
         * a backtick or a dollar sign in a label would be read as a macro
@@ -650,26 +689,6 @@ program define surveymap, rclass
             if `nbal' <= 3 {
                 local balbad `"`balbad'`=cond(`"`balbad'"' == "", "", "; ")'`v' `vsum' vs `N'"'
             }
-        }
-    }
-
-    * A value such as .1 stored as float is not the .1 a macro holds, so an
-    * item with fractional codes is held as double at its displayed value in
-    * the working copy; every lane comparison then finds its respondents.
-    frame `smwork' {
-        foreach v of local vlist {
-            local ty : type `v'
-            if !inlist("`ty'", "float", "double") continue
-            quietly count if `v' != int(`v') & !missing(`v')
-            if r(N) == 0 continue
-            tempvar dv
-            quietly gen double `dv' = `v'
-            quietly replace `dv' = real(strofreal(`v', "%16.0g")) if !missing(`v')
-            quietly replace `dv' = real(strofreal(`v', "%9.0g")) ///
-                if !missing(`v') & float(real(strofreal(`v', "%9.0g"))) == `v'
-            quietly recast double `v'
-            quietly replace `v' = `dv'
-            quietly drop `dv'
         }
     }
 
@@ -863,8 +882,11 @@ program define surveymap, rclass
     }
 
     * ---- write the journal -------------------------------------------------
+    * written under a temporary name and copied into place when complete, so
+    * a scan that stops early leaves the earlier journal as it was
     tempname JH
-    quietly file open `JH' using `"`out'"', write text replace
+    tempfile jtmp
+    quietly file open `JH' using `"`jtmp'"', write text replace
     file write `JH' "seq" _tab "class" _tab "var" _tab "position" _tab      ///
         "vallabel" _tab "value" _tab "gatevar" _tab "n_asked" _tab          ///
         "n_answered" _tab "n_nonresp" _tab "n_sysmiss" _tab                 ///
@@ -1146,6 +1168,7 @@ program define surveymap, rclass
     }
     file close `JH'
     frame drop `smwork'
+    quietly copy `"`jtmp'"' `"`out'"', replace
 
     * remembered as an absolute path, so a cd cannot point it elsewhere
     _sm_isabs `"`out'"'
@@ -1199,7 +1222,12 @@ program define _sm_wsum, sclass
         sreturn local o "0"
         exit
     }
-    sreturn local o = string(r(sum), "%20.4f")
+    * four decimals, or every digit when four would lose part of a small sum
+    local o = strtrim(string(r(sum), "%20.4f"))
+    if abs(real("`o'") - r(sum)) > 1e-5 * abs(r(sum)) {
+        local o = strtrim(string(r(sum), "%20.0g"))
+    }
+    sreturn local o "`o'"
 end
 
 
@@ -1586,7 +1614,7 @@ program define _sm_demo
     mata: st_local("dirthere", strofreal(direxists(st_local("d"))))
     if "`dirthere'" == "1" & !`exists' & "`replace'" == "" {
         di as err `"surveymap demo: the folder `d' already exists"'
-        di as err "    and contains files the demo did not write;"
+        di as err "    and does not contain the demo survey;"
         di as err "    name another folder, or specify replace"
         exit 602
     }
@@ -1658,8 +1686,8 @@ program define _sm_demo
         drop `u'
         compress
         label data "surveymap demo survey"
-        save `"`d'/demo_survey.dta"', replace
         set rngstate `rngst'
+        save `"`d'/demo_survey.dta"', replace
     }
 
     di as txt ""

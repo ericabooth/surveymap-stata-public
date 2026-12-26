@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderflow -- draw a paths journal (pnode/pflow/ppath rows) as a
 *! self-contained HTML page: one column per item, one block per common
 *! answer, ribbons between consecutive columns sized by the people who gave
@@ -187,7 +187,7 @@ program define _sm_renderflow, sclass
             local hlpct = 0
             forvalues r = 1/`hln' {
                 if `"`sq_`r''"' == "" continue
-                local hlpct = `hlpct' + real(strtrim(`"`sp_`r''"'))
+                local hlpct = `hlpct' + real(strtrim(`"`sn_`r''"'))
                 local rest `"`sq_`r''"'
                 local t = 0
                 local prev .
@@ -209,7 +209,7 @@ program define _sm_renderflow, sclass
                     local prev = `s'
                 }
             }
-            local hlpct = string(`hlpct', "%9.1f")
+            local hlpct = string(100 * `hlpct' / `N', "%9.1f")
         }
         else {
             local eq = strpos(`"`hspec'"', "=")

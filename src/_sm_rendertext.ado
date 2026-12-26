@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertext -- emit a mermaid flowchart LR from a surveymap journal
 *! (TSV, 20 columns).
 *!
@@ -495,6 +495,7 @@ program define _sm_rendertext
     local accd "`accd' around. Two exclamation marks flag a warning."
     if `haswt' {
         local accd "`accd' Counts are unweighted and percentages are weighted."
+        if `HASRESP' local accd "`accd' The shares of each answer are unweighted."
     }
 
     * ---- emit stub.mmd, then the same fenced as stub.md ----
@@ -509,7 +510,7 @@ program define _sm_rendertext
     foreach ext in mmd md {
         local out "`saving'.`ext'"
         tempname fh
-        file open `fh' using "`out'", write text replace
+        quietly file open `fh' using "`out'", write text replace
         if "`ext'" == "md" {
             file write `fh' ("# surveymap: `jname' - mermaid flow, `dir'") _n _n
             file write `fh' ("Items run `rd' in questionnaire ") ///

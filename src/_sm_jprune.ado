@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_jprune -- apply the prune rules to a surveymap journal before a
 *! reader (receipt, HTML map, mermaid, Excel) sees it.
 *!
@@ -142,7 +142,10 @@ program define _sm_jprune, sclass
     }
     if `nfold' == 0 {
         frame drop `smpr'
-        if "`quietly'" == "" exit
+        * gsort clears s(), so the results are set again here
+        sreturn local jfile `"`using'"'
+        sreturn local note ""
+        sreturn local n_folded = 0
         exit
     }
 
@@ -161,9 +164,12 @@ program define _sm_jprune, sclass
             }
         }
         * numeric working copies for the sums
-        foreach c in n_asked n_answered n_nonresp n_sysmiss {
+        local wc ""
+        foreach c in n_asked n_answered n_nonresp n_sysmiss w_asked w_answered {
             capture confirm variable `c'
-            if !_rc quietly gen double sm_`c' = real(`c')
+            if _rc continue
+            quietly gen double sm_`c' = real(`c')
+            if inlist("`c'", "w_asked", "w_answered") local wc "`wc' sm_`c'"
         }
         * aggregate folded rows into one "other" row per gate (cat) and per
         * gate x item (cell)
@@ -172,7 +178,7 @@ program define _sm_jprune, sclass
         quietly keep if sm_isfold
         quietly count
         if r(N) > 0 {
-            collapse (sum) sm_n_asked sm_n_answered sm_n_nonresp sm_n_sysmiss ///
+            collapse (sum) sm_n_asked sm_n_answered sm_n_nonresp sm_n_sysmiss `wc' ///
                 (first) sm_row position, by(class gatevar var)
             quietly gen value = "other"
             quietly gen vallabel = "other (pooled)"
@@ -199,6 +205,23 @@ program define _sm_jprune, sclass
                 quietly replace `c' = string(sm_`c', "%20.0f") if value == "other" & sm_`c' < .
             }
         }
+        * a weighted scan: the folded lane has its weighted counts and rate too
+        if `: word count `wc'' == 2 {
+            quietly count if class == "survey" & real(w_asked) < .
+            if r(N) > 0 {
+                quietly replace w_asked = string(sm_w_asked, "%20.0g") ///
+                    if value == "other" & inlist(class, "cat", "cell")
+                quietly replace w_answered = string(sm_w_answered, "%20.0g") ///
+                    if value == "other" & class == "cell"
+                capture confirm variable pct_answered_w
+                if !_rc quietly replace pct_answered_w = ///
+                    string(100 * sm_w_answered / sm_w_asked, "%9.1f") ///
+                    if value == "other" & class == "cell" & sm_w_asked > 0
+            }
+            foreach c in w_asked w_answered pct_answered_w {
+                capture replace `c' = "." if `c' == "" & value == "other"
+            }
+        }
         * pct (cat rows: share of scope) and rate (cell rows: share of lane)
         quietly levelsof n_asked if class == "survey", local(NN) clean
         local NN = real(`"`NN'"')
@@ -212,6 +235,7 @@ program define _sm_jprune, sclass
             if value == "other" & class == "cell" & real(rate) < .
         quietly drop sm_row sm_n sm_pct sm_fold sm_isfold
         capture drop sm_n_asked sm_n_answered sm_n_nonresp sm_n_sysmiss
+        if "`wc'" != "" drop `wc'
         tempfile jp
         local jp `"`jp'.tsv"'
         * the journal is raw TSV read with bindquote(nobind); a quote left in
@@ -222,13 +246,14 @@ program define _sm_jprune, sclass
         quietly export delimited using `"`jp'"', delimiter(tab) replace datafmt
     }
     frame drop `smpr'
-    local note "folded `nfold' small categories into other (prune `prune'%, minn `minn', maxcats `maxcats')"
+    local cw = cond(`nfold' == 1, "category", "categories")
+    local note "folded `nfold' small `cw' into other (prune `prune'%, minn `minn', maxcats `maxcats')"
     * one line when it fits in 79 columns; past that the settings move to a
     * second line rather than wrap mid-word
     if "`quietly'" == "" {
         if strlen("surveymap: `note'") <= 79 di as txt "surveymap: `note'"
         else {
-            di as txt "surveymap: folded `nfold' small categories into other"
+            di as txt "surveymap: folded `nfold' small `cw' into other"
             di as txt "    (prune `prune'%, minn `minn', maxcats `maxcats')"
         }
     }

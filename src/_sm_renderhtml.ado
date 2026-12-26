@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderhtml -- render a surveymap journal (TSV, 20 columns) as HTML
 *! with one inline SVG flow map.
 *!
@@ -455,6 +455,8 @@ program define _sm_renderhtml
     }
 
     * globals the writers read (dropped at the end)
+    local uacc : copy global SRH_ACC
+    local upfx : copy global SRH_PFX
     global SRH_ACC "`accent'"
     global SRH_PFX "`pfx'"
 
@@ -462,7 +464,7 @@ program define _sm_renderhtml
     * (written first because the <svg> tag needs the finished extent)
     tempfile bodyf
     tempname B
-    file open `B' using "`bodyf'", write text replace
+    quietly file open `B' using "`bodyf'", write text replace
 
     if `vert' {
     * ================================================ vertical body
@@ -895,9 +897,12 @@ program define _sm_renderhtml
     * the caller may be drawing a pruned tempfile copy of the journal; name()
     * is what the page should call it
     if `"`name'"' != "" local jname `"`name'"'
+    local jname = subinstr(`"`jname'"', "&", "&amp;", .)
+    local jname = subinstr(`"`jname'"', "<", "&lt;", .)
+    local jname = subinstr(`"`jname'"', ">", "&gt;", .)
 
     tempname H
-    file open `H' using "`out'", write text replace
+    quietly file open `H' using "`out'", write text replace
 
     if "`embed'" == "" {
         file write `H' `"<!DOCTYPE html>"' _n
@@ -932,6 +937,13 @@ program define _sm_renderhtml
         local iw = cond(`K' == 1, "item", "items")
         local wnote = cond(`haswt', ///
             " &#183; counts unweighted, percentages weighted", "")
+        * the shares of the sample in each lane, and of each answer in a box,
+        * are unweighted, and the caption says so
+        local wex ""
+        if `G' > 0 & `HASRESP' local wex "lane shares and answer shares"
+        else if `G' > 0       local wex "lane shares"
+        else if `HASRESP'     local wex "answer shares"
+        if `haswt' & "`wex'" != "" local wnote "`wnote' (`wex' unweighted)"
         file write `H' `"<div class="sm-cap">survey: `jname' &#183; `nnf' respondents &#183; `K' `iw' &#183; `G' `gw'`wnote'</div>"' _n
         if `"`scopetxt'"' != "" {
             _srh_map `"`scopetxt'"'
@@ -1037,6 +1049,8 @@ program define _sm_renderhtml
 
     frame drop `J'
     capture macro drop SRH_ACC SRH_PFX
+    if `"`macval(uacc)'"' != "" global SRH_ACC : copy local uacc
+    if `"`macval(upfx)'"' != "" global SRH_PFX : copy local upfx
 
     local tag = cond("`embed'" != "", ", embed fragment", "")
     display as text "_sm_renderhtml: wrote " as result "`out'" ///

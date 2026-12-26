@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertw : draw a surveymap journal (schema v2) as a native twoway
 *!            boxes-and-arrows figure, for a paper or a slide
 *!
@@ -562,19 +562,25 @@ program define _sm_rendertw
         }
     }
 
+    tempname gph
     twoway `plots', `txts'                                    ///
         yscale(off) xscale(off)                               ///
         ylabel(none, nogrid) xlabel(none, nogrid)             ///
         legend(off) graphregion(color(white))                 ///
         plotregion(margin(zero) style(none))                  ///
         scheme(s1color)                                       ///
-        xsize(`xsize') ysize(`ysize') name(_srw, replace)
+        xsize(`xsize') ysize(`ysize') name(`gph')
 
     * Vector first.  The SVG writer accepts every graph this program builds;
     * the bitmap writer does not (see below), and writing the vector before
     * attempting the bitmap means a bitmap failure can never leave the user
     * with nothing.
-    qui graph export `"`saving'.svg"', replace
+    capture noisily quietly graph export `"`saving'.svg"', replace
+    if _rc {
+        local src = _rc
+        graph drop `gph'
+        exit `src'
+    }
 
     * Stata's bitmap engine sometimes refuses a graph the vector writers
     * accept -- observed on macOS batch runs with text-heavy immediate-plot
@@ -602,7 +608,7 @@ program define _sm_rendertw
             }
         }
     }
-    graph drop _srw
+    graph drop `gph'
 
     if `prc' {
         display as text "_sm_rendertw: wrote " as result "`saving'.svg" ///

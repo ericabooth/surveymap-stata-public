@@ -1,4 +1,4 @@
-*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_paths -- the response-flow view behind -surveymap paths-.
 *!
 *! The flow map (surveymap scan + draw) follows the ROUTING: who was shown
@@ -286,6 +286,23 @@ program define _sm_paths, rclass
         di as err `"surveymap paths: `out' exists; add replace to overwrite"'
         exit 602
     }
+    * the page's name is checked before the journal is written
+    if `"`saving'"' != "" & "`nodraw'" == "" & "`replace'" == "" {
+        local hf `"`saving'"'
+        if strlower(substr(`"`hf'"', -5, .)) != ".html" local hf `"`hf'.html"'
+        capture confirm file `"`hf'"'
+        if !_rc {
+            di as err `"surveymap paths: `hf' exists; add replace to overwrite"'
+            exit 602
+        }
+    }
+    * an earlier journal is kept until the page is drawn, so that an error
+    * in highlight() leaves it as it was
+    tempfile jold
+    local lastj : copy global SM_LASTJ
+    capture confirm file `"`out'"'
+    local hadold = (_rc == 0)
+    if `hadold' quietly copy `"`out'"' `"`jold'"', replace
     tempname JH
     quietly file open `JH' using `"`out'"', write text replace
     file write `JH' "seq" _tab "class" _tab "var" _tab "position" _tab      ///
@@ -373,7 +390,14 @@ program define _sm_paths, rclass
     }
     local hlo ""
     if `"`highlight'"' != "" local hlo `"highlight(`highlight')"'
-    _sm_renderflow using `"`out'"', saving(`"`hf'"') title(`"`title'"') `hlo' `hrep'
+    capture noisily _sm_renderflow using `"`out'"', saving(`"`hf'"') title(`"`title'"') `hlo' `hrep'
+    if _rc {
+        local rc = _rc
+        if `hadold' quietly copy `"`jold'"' `"`out'"', replace
+        else capture erase `"`out'"'
+        global SM_LASTJ : copy local lastj
+        exit `rc'
+    }
     return local output `"`s(out)'"'
     _sm_isabs `"`s(out)'"'
     local abs `"`r(path)'"'
@@ -399,7 +423,12 @@ program define _smp_wsum, sclass
         sreturn local o "0"
         exit
     }
-    sreturn local o = string(r(sum), "%20.4f")
+    * four decimals, or every digit when four would lose part of a small sum
+    local o = strtrim(string(r(sum), "%20.4f"))
+    if abs(real("`o'") - r(sum)) > 1e-5 * abs(r(sum)) {
+        local o = strtrim(string(r(sum), "%20.0g"))
+    }
+    sreturn local o "`o'"
 end
 
 * Writes one journal line.  Every field is sanitized: a tab or a newline

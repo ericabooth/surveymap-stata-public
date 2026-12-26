@@ -1,5 +1,15 @@
 # surveymap changelog
 
+## 0.8.10 (2026-12-27)
+
+- Weighted percentages keep their precision when the weights are small, and the
+  **other** lane of a pruned map has a weighted rate.
+- `branch(x = cut())` places a value equal to a break in the band that starts at
+  that break, for every storage type.
+- The caption of a weighted map names the shares that are unweighted.
+- `r(journal)` after `surveymap draw` is the journal that you drew.
+- An earlier journal is kept until a scan or a paths page is complete.
+
 ## 0.8.9 (2026-12-27)
 
 - Item names of up to 32 characters and gates with fractional codes such as .1
