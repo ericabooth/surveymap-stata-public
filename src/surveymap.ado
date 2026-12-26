@@ -35,7 +35,7 @@ program define surveymap, rclass
                 di as err "    Reinstall the package to get the drawings."
                 exit 601
             }
-            _sm_draw `rest'
+            _sm_draw `macval(rest)'
             return add
             exit
         }
@@ -47,11 +47,11 @@ program define surveymap, rclass
                 exit 601
             }
             * band, like draw, falls back on the journal the last scan wrote
-            local 0 `"`rest'"'
+            local 0 `"`macval(rest)'"'
             gettoken bfile brest : 0, parse(" ,")
             local bfile = strtrim(`"`bfile'"')
             if `"`bfile'"' == "" | substr(`"`bfile'"', 1, 1) == "," {
-                local brest `"`rest'"'
+                local brest `"`macval(rest)'"'
                 local bfile `"$SM_LASTJ"'
                 if `"`bfile'"' == "" {
                     di as err "surveymap band: no journal given and none remembered"
@@ -60,7 +60,7 @@ program define surveymap, rclass
                 }
             }
             confirm file `"`bfile'"'
-            _sm_renderband using `"`bfile'"' `brest'
+            _sm_renderband using `"`bfile'"' `macval(brest)'
             return add
             exit
         }
@@ -71,7 +71,7 @@ program define surveymap, rclass
                 di as err "    Reinstall the package to get the response-flow view."
                 exit 601
             }
-            _sm_paths `rest'
+            _sm_paths `macval(rest)'
             return add
             exit
         }
@@ -82,7 +82,7 @@ program define surveymap, rclass
                 di as err "    Reinstall the package to get the tracker."
                 exit 601
             }
-            _sm_export `rest'
+            _sm_export `macval(rest)'
             return add
             exit
         }
@@ -121,6 +121,11 @@ program define surveymap, rclass
         PRUNE(real 5) MINN(integer 30) MAXCats(integer 6)                  ///
         RESPonses(integer 0)                                               ///
         DETect(numlist min=2 max=2) NOAUTOdetect NORECeipt NOPRUNE replace]
+    _sm_isabs `"`macval(out)'"' "" odd
+    if r(odd) {
+        di as err "surveymap: out() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
 
     * responses(k) turns the linear map into a path with visible splits: each
     * item box also shows its k most common answers, with their shares among
@@ -209,10 +214,8 @@ program define surveymap, rclass
             di as err `"surveymap verify: `verify' not found"'
             exit 601
         }
-        _sm_isabs `"`verify'"'
-        local vkey `"`r(key)'"'
-        _sm_isabs `"`out'"'
-        if `"`r(key)'"' == `"`vkey'"' {
+        _sm_isabs `"`out'"' `"`verify'"' `replace'
+        if r(same) {
             di as err `"surveymap: `out' is the verify() file; give out() another name"'
             exit 198
         }
@@ -1652,6 +1655,15 @@ program define _sm_demo
     local exists = 0
     capture confirm file `"`d'/demo_survey.dta"'
     if !_rc local exists = 1
+    * a demo_survey.dta that the demo did not write needs replace
+    if `exists' & "`replace'" == "" {
+        tempname DF
+        frame create `DF'
+        capture frame `DF': quietly use `"`d'/demo_survey.dta"' in 1, clear
+        frame `DF': local dlab : data label
+        frame drop `DF'
+        if `"`dlab'"' != "surveymap demo survey" local exists = 0
+    }
     mata: st_local("dirthere", strofreal(direxists(st_local("d"))))
     if "`dirthere'" == "1" & !`exists' & "`replace'" == "" {
         di as err `"surveymap demo: the folder `d' already exists"'

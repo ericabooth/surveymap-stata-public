@@ -31,6 +31,11 @@ program define _sm_export, rclass
         DICTionary(string) PRUNE(real -1) MINN(integer -1)                 ///
         MAXCats(integer -1) NOPRUNE]
 
+    _sm_isabs `"`macval(saving)'"' "" odd
+    if r(odd) {
+        di as err "surveymap export: saving() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
     if `"`saving'"' != "" & `"`dictionary'"' != "" {
         di as err "surveymap export: saving() and dictionary() may not be combined;"
         di as err "    dictionary() names the workbook the sheets are written into"
@@ -122,10 +127,8 @@ program define _sm_export, rclass
             if strpos(`"`base'"', ".") == 0 local saving `"`saving'.`format'"'
         }
         * the journal is the input: never write the export over it
-        _sm_isabs `"`jfile'"'
-        local jkey `"`r(key)'"'
-        _sm_isabs `"`saving'"'
-        if `"`r(key)'"' == `"`jkey'"' {
+        _sm_isabs `"`saving'"' `"`jfile'"' `replace'
+        if r(same) {
             di as err `"surveymap export: `saving' is the journal; give saving() another name"'
             exit 602
         }

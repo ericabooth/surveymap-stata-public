@@ -19,6 +19,11 @@ program define _sm_draw, rclass
         LAYout(string) PRUNE(real -1) MINN(integer -1) MAXCats(integer -1)  ///
         NOPRUNE NAME(string) HIGHlight(string) NOOPen EMBed                 ///
         MAXnodes(integer -1) WIDth(string) replace]
+    _sm_isabs `"`macval(saving)'"' "" odd
+    if r(odd) {
+        di as err "surveymap draw: saving() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
 
     * ---- which journal --------------------------------------------------
     gettoken w1 rest : jspec
@@ -116,15 +121,18 @@ program define _sm_draw, rclass
     }
     frame drop `PJ'
     * ---- the journal is the input: a page is never written over it ------
-    if "`export'" == "html" {
-        local hf `"`saving'"'
-        if `"`hf'"' == "" local hf = cond(`ispaths', "surveymap_paths.html", "surveymap_map.html")
-        if strlower(substr(`"`hf'"', -5, .)) != ".html" local hf `"`hf'.html"'
-        _sm_isabs `"`jfile'"'
-        local jkey `"`r(key)'"'
-        _sm_isabs `"`hf'"'
-        if `"`r(key)'"' == `"`jkey'"' {
-            di as err `"surveymap draw: `hf' is the journal; give saving() another name"'
+    local stub `"`saving'"'
+    if `"`stub'"' == "" local stub = cond(`ispaths', "surveymap_paths", "surveymap_map")
+    local ends = cond("`export'" == "html", "html", cond("`export'" == "mermaid", "mmd md", "png svg"))
+    foreach e of local ends {
+        if strlower(substr(`"`stub'"', -strlen(".`e'"), .)) == ".`e'" {
+            local stub = substr(`"`stub'"', 1, strlen(`"`stub'"') - strlen(".`e'"))
+        }
+    }
+    foreach e of local ends {
+        _sm_isabs `"`stub'.`e'"' `"`jfile'"' `drep'
+        if r(same) {
+            di as err `"surveymap draw: `stub'.`e' is the journal; give saving() another name"'
             exit 602
         }
     }

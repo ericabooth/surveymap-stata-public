@@ -28,6 +28,11 @@ program define _sm_renderband, rclass
         XSIze(real 0) YSIze(real 0) EVery(integer 0) NAMEMax(integer 16)    ///
         BARwidth(real 0) AREA BAR AREAMin(integer 60) SCale(real 0)         ///
         WIDth(string) WIDTHPX(string) NOLEGend NAme(string) REPLACE ]
+    _sm_isabs `"`macval(saving)'"' "" odd
+    if r(odd) {
+        di as err "surveymap band: saving() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
 
     * ---- width() of a bitmap export -------------------------------------
     * The pixel width of the file saving() writes when it is a bitmap
@@ -66,6 +71,14 @@ program define _sm_renderband, rclass
     * command simply rejected a word the rest of the package accepts.
 
     confirm file `"`using'"'
+    * the journal is the input: the chart is never written over it
+    if `"`saving'"' != "" {
+        _sm_isabs `"`saving'"' `"`using'"' replace
+        if r(same) {
+            di as err `"surveymap band: `saving' is the journal; give saving() another name"'
+            exit 602
+        }
+    }
 
     tempname F
     capture frame drop `F'

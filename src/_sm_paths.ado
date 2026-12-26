@@ -36,6 +36,16 @@ program define _sm_paths, rclass
     syntax varlist(min=1) [if] [in] [pweight] [,   ///
         TOP(integer 3) OUT(string) SAVing(string)  ///
         TITLe(string) HIGHlight(string) NOOPen NODRaw replace]
+    _sm_isabs `"`macval(out)'"' "" odd
+    if r(odd) {
+        di as err "surveymap paths: out() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
+    _sm_isabs `"`macval(saving)'"' "" odd
+    if r(odd) {
+        di as err "surveymap paths: saving() may not contain a backtick or a dollar sign followed by a letter"
+        exit 198
+    }
 
     * ---- the list must be short enough to read ---------------------------
     local K : word count `varlist'
