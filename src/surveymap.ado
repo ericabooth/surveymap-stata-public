@@ -351,14 +351,14 @@ program define surveymap, rclass
         * two survey houses agree on them and guessing would be a fabrication
         if inlist("`prule'", "refused", "dontknow") {
             local pcode `"`refusedcode'"'
-            local pcname "refusedcode()"
+            local pcname "refusedcode"
             if "`prule'" == "dontknow" {
                 local pcode `"`dkcode'"'
-                local pcname "dkcode()"
+                local pcname "dkcode"
             }
             if `"`pcode'"' == "" {
                 di as err "profile(`prule'): say which code the survey uses"
-                di as err "    `pcname' takes an extended missing or a number,"
+                di as err "    `pcname'() takes an extended missing or a number,"
                 di as err "    for example `pcname'(.b) or `pcname'(99)"
                 exit 198
             }

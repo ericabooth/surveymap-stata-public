@@ -57,7 +57,7 @@ Every scan prints one line per item, in questionnaire order:
 ```
    #  item         answered      declined    not shown   routed around by
    7  q5_voted        1,133 (94.4%)      28      39  q1_consent==0
-   8  q6_whovote        578 (48.2%)      22     600  q5_voted==0
+   8  q6_whovote        578 (48.2%)      22     600  q4_reg==0; q5_vo~
    9  q7_whynot         507 (42.2%)      26     667  q5_voted==1
   15  q13_income        941 (78.4%)     220      39  q1_consent==0
 ```

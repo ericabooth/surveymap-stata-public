@@ -235,7 +235,7 @@ The receipt prints after a scan, one line per item in questionnaire order:{p_end
 {phang2}{cmd}{...}
 {space 3}#{space 2}item{space 9}answered{space 6}declined{space 4}not shown{space 3}routed around by{break}
 {space 3}7{space 2}q5_voted{space 8}1,133 (94.4%){space 6}28{space 6}39{space 2}q1_consent==0{break}
-{space 3}8{space 2}q6_whovote{space 9}578 (48.2%){space 6}22{space 5}600{space 2}q5_voted==0{break}
+{space 3}8{space 2}q6_whovote{space 9}578 (48.2%){space 6}22{space 5}600{space 2}q4_reg==0; q5_vo~{break}
 {space 3}9{space 2}q7_whynot{space 10}507 (42.2%){space 6}26{space 5}667{space 2}q5_voted==1{break}
 {space 2}15{space 2}q13_income{space 8}941 (78.4%){space 5}220{space 6}39{space 2}q1_consent==0{p_end}
 {txt}{...}
