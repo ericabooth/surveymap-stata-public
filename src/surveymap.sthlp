@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
+{* *! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}
@@ -735,8 +735,7 @@ after the gate. A party question asked early can gate primary-turnout questions 
 {pstd}
 {bf:Which way it runs.} {opt layout(vertical)} turns the map on its side: items
 run down the page and a gate spreads its lanes across it, one column per lane.
-It applies to {cmd:export(html)} and {cmd:export(mermaid)}; a {cmd:png} or
-{cmd:svg} figure is always drawn left to right.
+It applies to all four {opt export()} formats.
 Choose vertical for a report or a README, because a page scrolls downward and a
 long instrument is taller than any screen is wide. Choose the horizontal default
 for a slide or a wide monitor. A mermaid map, in either layout, puts each lane in a
@@ -803,7 +802,8 @@ Give no journal and, as with {cmd:draw}, you get the one the last scan wrote.
 The chart is drawn with {helpb twoway}: one bar per item on a short survey, and a filled area once there are more items than separate bars can show, switching over automatically above 60 items. The shape follows the state-distribution plot of TraMineR (Gabadinho et al. 2011). Past 16 items the main axis stops naming every item, and you get a few landmark positions named on the top axis instead, picked where the not-shown share jumps, which is where the gates are.{p_end}
 
 {pstd}
-{bf:How wide the file is.} When {opt saving()} names a bitmap ({cmd:.png},
+{bf:How wide the file is.} A name in {opt saving()} without an extension becomes a
+{cmd:.png}. When {opt saving()} names a bitmap ({cmd:.png},
 {cmd:.tif}, {cmd:.gif} or {cmd:.jpg}), the file is 2400 pixels wide unless you
 set {opt width(#)}, from 400 to 8000, as for {cmd:draw}. A bad value stops
 {cmd:band} with r(198) before anything is drawn. With a vector file such as
@@ -934,7 +934,7 @@ want the small categories back.{p_end}
 
 {synoptset 26 tabbed}{...}
 {synopt :{opt exp:ort(html|mermaid|png|svg)}}the medium; default {cmd:html}{p_end}
-{synopt :{opt lay:out(horizontal|vertical)}}which way the questionnaire runs in {cmd:html} and {cmd:mermaid}; default {cmd:horizontal}. {cmd:png} and {cmd:svg} are always horizontal{p_end}
+{synopt :{opt lay:out(horizontal|vertical)}}which way the questionnaire runs; default {cmd:horizontal}{p_end}
 {synopt :{opt sav:ing(filename)}}where to write it{p_end}
 {synopt :{opt high:light(spec)}}on a paths journal, redraw with this highlight; see {help surveymap##paths:The paths subcommand}{p_end}
 {synopt :{opt name(text)}}what to call the survey on the page{p_end}
@@ -958,7 +958,7 @@ want the small categories back.{p_end}
 
 {dlgtab:Band}
 {synoptset 26 tabbed}{...}
-{synopt :{opt sav:ing(filename)}}export the figure here; the extension picks the format{p_end}
+{synopt :{opt sav:ing(filename)}}export the figure here; the extension picks the format, and a name with no extension gets {cmd:.png}{p_end}
 {synopt :{opt ti:tle(text)}}title above the figure{p_end}
 {synopt :{opt sub:title(text)}}subtitle under the title{p_end}
 {synopt :{opt not:e(text)}}note under the figure; the default states the denominator{p_end}

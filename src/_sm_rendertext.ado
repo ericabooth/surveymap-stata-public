@@ -1,4 +1,4 @@
-*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertext -- emit a mermaid flowchart LR from a surveymap journal
 *! (TSV, 20 columns).
 *!
@@ -475,7 +475,7 @@ program define _sm_rendertext
         max(strrpos("`using'", "/"), strrpos("`using'", char(92))) + 1, 1), .)
     if `"`name'"' != "" local jname `"`name'"'
     local flav = cond(c(MP) == 1, "MP", cond(c(SE) == 1, "SE", c(flavor)))
-    local prov "surveymap _sm_rendertext 0.1.0 - journal `jname'"
+    local prov "surveymap - journal `jname'"
     local prov "`prov' - rendered `c(current_date)' `c(current_time)'"
     local prov "`prov' - Stata `c(stata_version)' `flav'"
 
@@ -496,8 +496,7 @@ program define _sm_rendertext
     }
 
     * ---- emit stub.mmd, then the same fenced as stub.md ----
-    * one layout, so the file is named for the stub the caller gave: a
-    * survey runs left to right and there is no second direction to pick
+    * the files are named for the stub the caller gave, in either layout
     local written ""
     * check both names before writing either, so a refusal leaves no half pair
     if "`replace'" == "" {
@@ -510,8 +509,8 @@ program define _sm_rendertext
         tempname fh
         file open `fh' using "`out'", write text replace
         if "`ext'" == "md" {
-            file write `fh' ("# surveymap: `jname' - mermaid flow, LR") _n _n
-            file write `fh' ("Items run left to right in questionnaire ") ///
+            file write `fh' ("# surveymap: `jname' - mermaid flow, `dir'") _n _n
+            file write `fh' ("Items run `rd' in questionnaire ") ///
                 ("order. A gate fans the sample into lanes that rejoin ") ///
                 ("the spine at the end of its segment. A dashed node is ") ///
                 ("a cell the lane was routed around. ") ///

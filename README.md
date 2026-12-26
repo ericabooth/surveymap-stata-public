@@ -334,7 +334,7 @@ The files surveymap names for you (`survey_journal.tsv`, `surveymap_map.html` an
 
 Items run left to right on a spine, each box showing the name, the label, and the count and percent who answered, with `!!` on items where the declines come to more than 5 percent of the respondents in scope. Where a gate splits the sample the spine fans into lanes; a dashed grey box is an item that lane was routed around. The lanes rejoin at a dot and the spine continues. Hover any box for its full record.
 
-**Which way it runs.** `layout(vertical)` turns the map on its side: items run down the page and a gate spreads its lanes across it, one column per lane. It applies to `export(html)` and `export(mermaid)`; a PNG or SVG figure is always drawn left to right.
+**Which way it runs.** `layout(vertical)` turns the map on its side: items run down the page and a gate spreads its lanes across it, one column per lane. It applies to all four `export()` formats.
 
 ```stata
 surveymap draw, layout(vertical) saving(flow_tall.html) replace
@@ -378,7 +378,7 @@ surveymap band journal.tsv, saving(leaks.png) replace
 
 You use it for a different question from the map, which is why both exist. The map shows who was asked what; the band chart shows where along the instrument the answers stop coming, on one page, for a questionnaire of any length. Like `draw`, it reads the journal the last scan wrote when you don't name one. The shape is TraMineR's state-distribution plot drawn with `twoway`: one bar per item on a short survey, switching to a filled area once there are more items than bars can show.
 
-When `saving()` names a bitmap (`.png`, `.tif`, `.gif` or `.jpg`), the file is 2400 pixels wide unless you set `width(#)`, from 400 to 8000, as for `draw`. With a vector file such as `.svg` or `.pdf`, `band` prints a note and ignores `width()`.
+A name in `saving()` without an extension becomes a `.png`. When `saving()` names a bitmap (`.png`, `.tif`, `.gif` or `.jpg`), the file is 2400 pixels wide unless you set `width(#)`, from 400 to 8000, as for `draw`. With a vector file such as `.svg` or `.pdf`, `band` prints a note and ignores `width()`.
 
 ```stata
 surveymap band journal.tsv, saving(leaks.png) width(3600) replace
@@ -472,7 +472,7 @@ cd tests
 do surveymap_pkgtest.do
 ```
 
-The battery runs 441 checks across 29 blocks on Stata 16.1 and on the current release, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of the HTML and mermaid maps, the pixel width of every PNG `width()` sets, the Excel tracker, the fragment's scoping, and both directions of the `datadictionary` bridge.
+The battery runs 462 checks across 30 blocks, covering the fixture's routing truths, the branch parser, banding a continuous gate, the derived conditions and the ones the package refuses to build, the conservation arithmetic, the drawn verify disagreement, the band chart at 230 items, the response rows and their exact partition of the answered count, the response braid's conservation (columns, ribbons and complete paths all partition the scope), the scope round-trip to the page, lane partitioning, pruning at scan and at draw time, weights, `exclude()`/`nostrings`, `verify()`, both layouts of the maps, the pixel width of every PNG `width()` sets, the Excel tracker, the fragment's scoping, and both directions of the `datadictionary` bridge.
 
 The gallery is a second, coarser test: it rebuilds every example artifact from one fake survey and counts its own failures, because a Stata do-file can abort and still leave the runner reporting success.
 

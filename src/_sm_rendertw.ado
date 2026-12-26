@@ -1,14 +1,15 @@
-*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertw : draw a surveymap journal (schema v2) as a native twoway
 *!            boxes-and-arrows figure, for a paper or a slide
 *!
 *! syntax:  _sm_rendertw using <journal.tsv>, saving(stub)
-*!              [maxnodes(#) width(#) name(text) noprovenance]
+*!              [layout(horizontal|vertical) maxnodes(#) width(#) name(text)
+*!               noprovenance]
 *!
 *! Writes <stub>.svg and <stub>.png (width(#) pixels wide, default 2000,
 *! 400 to 8000) from one twoway call: boxes
 *! from pci segments, arrows from pcarrowi, labels from text().  Items run
-*! left to right; a gate fans the sample into lanes that rejoin the spine,
+*! left to right, or top to bottom with layout(vertical); a gate fans the sample into lanes that rejoin the spine,
 *! and a cell the lane was routed around is drawn dashed and grey.
 *!
 *! Monochrome, with one accent colour (#4a6d8c, written as the RGB triplet
@@ -23,7 +24,8 @@
 program define _sm_rendertw
     version 16
     syntax using/, SAVing(string) [MAXnodes(integer 14) NAME(string) ///
-        WIDth(integer 2000) noPROVenance replace]
+        WIDth(integer 2000) LAYout(string) noPROVenance replace]
+    local vert = ("`layout'" == "vertical")
 
     if `width' < 400 | `width' > 8000 {
         display as error "_sm_rendertw: width() must be from 400 to 8000 pixels"
@@ -281,12 +283,108 @@ program define _sm_rendertw
     local boxsegs ""
     local dashsegs ""
     local arrs ""
+    local stem ""
     local txts ""
     local x = 2
 
     * ---- walk the columns ---------------------------------------------
     local prevx = .
     local p = 1
+    if `vert' {
+        * top to bottom: the spine runs down the page, a gate spreads its
+        * lanes across it, one column per lane
+        local maxW = `BW'
+        forvalues q = 1/`K' {
+            if "`fanat_`q''" == "" continue
+            local gp = `fanat_`q''
+            local maxW = max(`maxW', `L_`gp'' * (`BW' + `LGAP') - `LGAP')
+        }
+        * room beside a spine box for its nonresponse flag
+        local maxW = max(`maxW', `BW' + 16)
+        local xc = 2 + `maxW' / 2
+        local x = 2 + `maxW' + 2
+        local y = 0
+        local prevy = .
+        local q = 1
+        while `q' <= `K' {
+            if "`fanat_`q''" == "" {
+                * ---- a plain spine box ----
+                if `prevy' != . local arrs `"`arrs' `prevy' `xc' `= `y' + 0.3' `xc'"'
+                local fl = `xc' - `BW' / 2
+                _srw_box `y' `fl' `BW' `BH'
+                local boxsegs `"`boxsegs' `s(o)'"'
+                _srw_name `"`v_`q''"' `"`lb_`q''"'
+                local txts `"`txts' text(`= `y' - 1.0' `= `fl' + 0.5' `"{bf:`s(o)'}"', size(@SZ@) color(black) placement(e))"'
+                _srw_n `"`nn_`q''"'
+                local txts `"`txts' text(`= `y' - 2.2' `= `fl' + 0.5' "`s(o)' (`pa_`q''%)", size(@SZS@) color(gs4) placement(e))"'
+                local rr = real(`"`nr_`q''"')
+                local aa = real(`"`nn_`q''"')
+                if `rr' < . & `aa' < . & `aa' > 0 {
+                    if `rr' > 0.05 * `aa' {
+                        _srw_n `"`nr_`q''"'
+                        local txts `"`txts' text(`= `y' - `BH' / 2' `= `fl' + `BW' + 0.4' "{bf:!! nonresp `s(o)'}", size(@SZS@) color("`ACC'") placement(e))"'
+                    }
+                }
+                local prevy = `y' - `BH'
+                local y = `prevy' - 2.6
+                local ++q
+                continue
+            }
+            * ---- a gate's lanes open here ----
+            local gp = `fanat_`q''
+            local pe = `segend_`gp''
+            local L = `L_`gp''
+            * a short stem carries the name of the split, then the fan opens
+            if `prevy' == . local prevy = `y' + 2.6
+            local hy = `prevy' - 2.2
+            local stem `"`stem' `prevy' `xc' `hy' `xc'"'
+            local txts `"`txts' text(`= `prevy' - 1.1' `= `xc' + 0.5' "{bf:split by `v_`gp''}", size(@SZH@) color(gs4) placement(e))"'
+            local top = `hy' - 5
+            local jy = `top' - (`pe' - `q' + 1) * (`BH' + 2.6) + 2.6 - 3
+            local x0 = `xc' - (`L' * (`BW' + `LGAP') - `LGAP') / 2
+            forvalues k = 1/`L' {
+                local cx = `x0' + (`k' - 1) * (`BW' + `LGAP')
+                local cc = `cx' + `BW' / 2
+                * the fan stops above the lane label, which sits on the first box
+                local arrs `"`arrs' `hy' `xc' `= `top' + 1.8' `cc'"'
+                _srw_n `"`ln_`gp'_`k''"'
+                local lnf `"`s(o)'"'
+                _srw_ell 22 `"`ll_`gp'_`k''"'
+                local txts `"`txts' text(`= `top' + 0.9' `cx' `"`s(o)' `=uchar(183)' `lnf'"', size(@SZL@) color(gs5) placement(e))"'
+                local cy = `top'
+                local pcy = .
+                forvalues r = `q'/`pe' {
+                    if `"`cS_`gp'_`k'_`r''"' == "" continue
+                    if `pcy' != . local arrs `"`arrs' `pcy' `cc' `= `cy' + 0.3' `cc'"'
+                    _srw_box `cy' `cx' `BW' `BH'
+                    local seg `"`s(o)'"'
+                    _srw_name `"`v_`r''"' `"`lb_`r''"'
+                    local bnm `"`s(o)'"'
+                    if `"`cS_`gp'_`k'_`r''"' == "skipped" {
+                        local dashsegs `"`dashsegs' `seg'"'
+                        local txts `"`txts' text(`= `cy' - 1.0' `= `cx' + 0.5' `"`bnm'"', size(@SZ@) color(gs8) placement(e))"'
+                        local txts `"`txts' text(`= `cy' - 2.2' `= `cx' + 0.5' "skipped `=uchar(183)' routed around", size(@SZS@) color(gs8) placement(e))"'
+                    }
+                    else {
+                        local boxsegs `"`boxsegs' `seg'"'
+                        local txts `"`txts' text(`= `cy' - 1.0' `= `cx' + 0.5' `"{bf:`bnm'}"', size(@SZ@) color(black) placement(e))"'
+                        _srw_n `"`cN_`gp'_`k'_`r''"'
+                        local txts `"`txts' text(`= `cy' - 2.2' `= `cx' + 0.5' "`s(o)' (`cR_`gp'_`k'_`r''%)", size(@SZS@) color(gs4) placement(e))"'
+                    }
+                    local pcy = `cy' - `BH'
+                    local cy = `pcy' - 2.6
+                }
+                * merge back to the spine
+                if `pcy' == . local pcy = `top'
+                local stem `"`stem' `pcy' `cc' `jy' `xc'"'
+            }
+            local prevy = `jy'
+            local y = `jy' - 2.2
+            local q = `pe' + 1
+        }
+        local y = `prevy'
+        local p = `K' + 1
+    }
     while `p' <= `K' {
         if "`fanat_`p''" != "" {
             * ---- a gate's lanes open here ----
@@ -397,9 +495,24 @@ program define _sm_rendertw
     local cap "survey: `jname'  `=uchar(183)'  `nnf' respondents  `=uchar(183)'  `K' `iw'  `=uchar(183)'  `G' `gw'"
     if `haswt' local cap "`cap'  `=uchar(183)'  counts unweighted, percentages weighted"
     local ytop = `Y0' + `half'
-    local txts `"`txts' text(`= `ytop' - 0.4' 2 "`cap'", size(@SZC@) color(gs6) placement(e))"'
-
     local ybot = `Y0' - `half'
+    if !`vert' {
+        local txts `"`txts' text(`= `ytop' - 0.4' 2 "`cap'", size(@SZC@) color(gs6) placement(e))"'
+    }
+    else {
+        * a tall figure is narrow, so its caption takes one line per fact
+        local c1 "survey: `jname'"
+        local c2 "`nnf' respondents  `=uchar(183)'  `K' `iw'  `=uchar(183)'  `G' `gw'"
+        local c3 ""
+        if `haswt' local c3 "counts unweighted, percentages weighted"
+        local ytop = 5.4
+        local ybot = `y' - 1.4
+        local x = max(`x', 3 + 0.36 * max(ustrlen("`c1'"), ustrlen("`c2'"), ustrlen("`c3'")))
+        forvalues i = 1/3 {
+            if "`c`i''" == "" continue
+            local txts `"`txts' text(`= `ytop' + 0.2 - `i' * 1.1' 2 "`c`i''", size(@SZC@) color(gs6) placement(e))"'
+        }
+    }
     if "`provenance'" != "noprovenance" {
         local flav = cond(c(MP) == 1, "MP", cond(c(SE) == 1, "SE", c(flavor)))
         local prov "surveymap `=uchar(183)' `c(current_date)' `=uchar(183)' Stata `c(stata_version)' `flav'"
@@ -415,6 +528,9 @@ program define _sm_rendertw
     if `"`dashsegs'"' != "" {
         local plots `"`plots' (pci `dashsegs', lcolor(gs9) lwidth(thin) lpattern(dash))"'
     }
+    if `"`stem'"' != "" {
+        local plots `"`plots' (pci `stem', lcolor(gs4) lwidth(thin))"'
+    }
     if `"`arrs'"' != "" {
         local plots `"`plots' (pcarrowi `arrs', lcolor(gs4) mcolor(gs4) lwidth(thin) msize(1.1) mlwidth(thin))"'
     }
@@ -425,6 +541,14 @@ program define _sm_rendertw
     local sz    = 2.0 * (7 / `xsize') * 1.6
     if `sz' > 3.2 local sz = 3.2
     if `sz' < 1.1 local sz = 1.1
+    if `vert' {
+        * one scale for both sides, so a long survey keeps its shape; graph
+        * text is sized relative to the shorter side
+        local u = min(1/7, 24 / `W', 24 / (`ytop' - `ybot'))
+        local xsize = `W' * `u'
+        local ysize = (`ytop' - `ybot') * `u'
+        local sz = 54 * `u' / min(`xsize', `ysize')
+    }
     local txts : subinstr local txts "@SZ@"  "`sz'", all
     local txts : subinstr local txts "@SZS@" "`= `sz' * 0.88'", all
     local txts : subinstr local txts "@SZL@" "`= `sz' * 0.85'", all
@@ -500,6 +624,25 @@ program define _srw_n, sclass
     args t
     if "`t'" == "." | "`t'" == "" sreturn local o ""
     else sreturn local o = trim(string(real("`t'"), "%20.0fc"))
+end
+
+* the four sides of a box as pci segments, from its top left corner -> s(o)
+program define _srw_box, sclass
+    args t l w h
+    local r = `l' + `w'
+    local b = `t' - `h'
+    sreturn local o "`t' `l' `t' `r' `b' `l' `b' `r' `t' `l' `b' `l' `t' `r' `b' `r'"
+end
+
+* the name line of a box: item name, then as much of its label as fits -> s(o)
+program define _srw_name, sclass
+    args v lab
+    _srw_ell 15 `"`v'"'
+    local bnm `"`s(o)'"'
+    _srw_ell `= max(6, 28 - strlen(`"`bnm'"') - 3)' `"`lab'"'
+    local bwl `"`s(o)'"'
+    if `"`bwl'"' != "." & `"`bwl'"' != "" local bnm `"`bnm' `=uchar(183)' `bwl'"'
+    sreturn local o `"`bnm'"'
 end
 
 * trim to maxlen with a middle ellipsis, only when it overflows -> s(o)

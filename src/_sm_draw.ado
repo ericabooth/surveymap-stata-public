@@ -1,4 +1,4 @@
-*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_draw -- dispatcher behind -surveymap draw-.  Resolves which journal to
 *! draw, picks the renderer from export(), applies the read-time prune rules,
 *! and handles the open-in-browser courtesy for HTML output.
@@ -183,6 +183,7 @@ program define _sm_draw, rclass
         local o `"`o' name(`"`jname'"')"'
         if `maxnodes' >= 0 local o `"`o' maxnodes(`maxnodes')"'
         if "`width'" != ""  local o `"`o' width(`width')"'
+        local o `"`o' layout(`layout')"'
         _sm_rendertw using `"`jfile'"', saving(`"`stub'"') `o'
         return local output `"`stub'.`export'"'
         exit

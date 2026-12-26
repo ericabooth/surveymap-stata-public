@@ -1,4 +1,4 @@
-*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderband -- the status band chart (chronogram) of a surveymap journal.
 *!
 *! One thin column per item, in questionnaire order, each split into answered
@@ -14,9 +14,9 @@
 *! syntax: _sm_renderband using journal.tsv [, saving() title() ... ]
 *!
 *! Every column is drawn from the three counts the journal carries, never
-*! from a hard-coded 100, so a journal whose counts do not partition the
-*! scope draws a short column instead of quietly lying about it.  r(devmax)
-*! reports the largest such gap and the program prints it.
+*! from a hard-coded 100.  When the counts of a journal do not add to the
+*! scope, the program prints a warning, draws each column over that item's
+*! own total, and says so in the note.  r(devmax) is the largest gap.
 
 
 program define _sm_renderband, rclass
@@ -35,6 +35,12 @@ program define _sm_renderband, rclass
     * still accepted.  A bad value is an error before anything is drawn; a
     * good one with no bitmap to write gets a note and is ignored.
     if `"`width'"' == "" local width `"`widthpx'"'
+    * A file name without an extension becomes a .png.  Only the part after
+    * the last slash counts, so a dot in a folder name is not an extension.
+    if `"`saving'"' != "" {
+        local bs = max(strrpos(`"`saving'"', "/"), strrpos(`"`saving'"', char(92)))
+        if strpos(substr(`"`saving'"', `bs'+1, .), ".") == 0 local saving `"`saving'.png"'
+    }
     local dot = strrpos(`"`saving'"', ".")
     local sfx = ""
     if `dot' > 0 local sfx = lower(substr(`"`saving'"', `dot'+1, .))
@@ -297,7 +303,7 @@ program define _sm_renderband, rclass
     }
 
     local leg `"legend(order(1 "Answered" 2 "Declined" 3 "Not shown") rows(1) pos(6) region(lwidth(none)) size(*.85) symxsize(*.5) symysize(*.5))"'
-    if "`legend'" == "nolegend" local leg "legend(off)"
+    if "`nolegend'" != "" local leg "legend(off)"
 
     local gname ""
     if `"`name'"' != "" local gname `"name(`name', replace)"'

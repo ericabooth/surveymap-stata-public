@@ -1,12 +1,12 @@
-# surveymap: g_branched.tsv - mermaid flow, LR
+# surveymap: g_branched.tsv - mermaid flow, TB
 
-Items run left to right in questionnaire order. A gate fans the sample into lanes that rejoin the spine at the end of its segment. A dashed node is a cell the lane was routed around. `!!` marks a warning.
+Items run top to bottom in questionnaire order. A gate fans the sample into lanes that rejoin the spine at the end of its segment. A dashed node is a cell the lane was routed around. `!!` marks a warning.
 
-*surveymap _sm_rendertext 0.1.0 - journal g_branched.tsv - rendered 24 Dec 2026 10:30:46 - Stata 19.5 MP*
+*surveymap - journal g_branched.tsv - rendered 24 Dec 2026 10:30:46 - Stata 19.5 MP*
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'fontFamily':'Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#ffffff','primaryTextColor':'#202020','primaryBorderColor':'#606060','lineColor':'#606060','secondaryColor':'#f4f4f4','tertiaryColor':'#fafafa','edgeLabelBackground':'#ffffff','titleColor':'#202020'},'flowchart':{'curve':'linear'}}}%%
-%% surveymap _sm_rendertext 0.1.0 - journal g_branched.tsv - rendered 24 Dec 2026 10:30:46 - Stata 19.5 MP
+%% surveymap - journal g_branched.tsv - rendered 24 Dec 2026 10:30:46 - Stata 19.5 MP
 flowchart TB
   accTitle: surveymap flow of g_branched.tsv
   accDescr {

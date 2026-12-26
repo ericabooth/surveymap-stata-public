@@ -1435,9 +1435,9 @@ capture confirm file b24.png
 sm_assert `=(_rc == 0)' "the figure is written"
 
 * ---- the arithmetic the figure claims must actually hold ----
-* Every column is drawn from the three counts, never from a hard-coded 100,
-* so a journal that does not partition draws a short column instead of
-* quietly lying.  r(devmax) is the largest gap in respondents.
+* Every column is drawn from the three counts, never from a hard-coded 100.
+* A journal that does not partition draws with a warning, each column over
+* its own total.  r(devmax) is the largest gap in respondents.
 sm_assert `=(r(devmax) == 0)' "every column accounts for the whole scope"
 sm_assert `=(abs(r(topmax)) < 0.001)' "every column reaches 100 percent"
 sm_assert `=(r(nbad) == 0)' "no item is flagged as failing to partition"
@@ -2083,6 +2083,98 @@ sm_assert `=(_rc == 0)' "a good width() with an SVG band is noted and ignored"
 capture confirm file b29.svg
 sm_assert `=(_rc == 0)' "the SVG band is still written"
 capture program drop sm_pngw
+cd ..
+
+* ============================================================================
+sm_block 30 "0.8.8: vertical figures, band file names, and the demo links"
+* ============================================================================
+capture mkdir b30
+cd b30
+capture program drop sm_pngdim
+program define sm_pngdim, rclass
+    args pfile
+    tempname fh w h
+    file open `fh' using `"`pfile'"', read binary
+    file set `fh' byteorder hilo
+    file seek `fh' 16
+    file read `fh' %4bu `w'
+    file read `fh' %4bu `h'
+    file close `fh'
+    return scalar w = scalar(`w')
+    return scalar h = scalar(`h')
+end
+capture use ../fake_a.dta, clear
+capture noisily surveymap q1_consent q3_party q5_voted q6_whovote ///
+    q7_whynot q8_approve, branch(q5_voted) out(j30.tsv) noreceipt replace
+sm_assert `=(_rc == 0)' "the layout() fixture scans"
+
+* ---- layout() reaches the figure ----
+foreach e in png svg {
+    capture noisily surveymap draw j30.tsv, export(`e') saving(v30`e') ///
+        layout(vertical) replace
+    sm_assert `=(_rc == 0)' "export(`e') accepts layout(vertical)"
+    capture noisily sm_pngdim v30`e'.png
+    sm_assert `=(r(w) == 2000 & r(h) > r(w))' "the vertical `e' figure is taller than wide"
+}
+capture noisily surveymap draw j30.tsv, export(png) saving(h30) replace
+sm_pngdim h30.png
+sm_assert `=(r(w) > r(h))' "the default figure is wider than tall"
+capture noisily surveymap draw j30.tsv, export(png) saving(h30b) ///
+    layout(horizontal) replace
+sm_pngdim h30b.png
+local h2 = r(h)
+sm_pngdim h30.png
+sm_assert `=(r(h) == `h2')' "layout(horizontal) is the default figure"
+capture noisily surveymap draw j30.tsv, export(png) saving(v30w) ///
+    layout(v) width(900) replace
+sm_pngdim v30w.png
+sm_assert `=(r(w) == 900)' "width() applies to a vertical figure"
+sm_fcount v30svg.svg "skipped"
+local nskip = r(n)
+sm_fcount h30.svg "skipped"
+sm_assert `=(r(n) == `nskip' & `nskip' > 0)' "both layouts draw the same routed-around cells"
+
+* ---- the heading of the mermaid file follows the layout ----
+capture noisily surveymap draw j30.tsv, export(mermaid) saving(m30) ///
+    layout(vertical) replace
+sm_assert `=(strpos(fileread("m30.md"), "mermaid flow, TB") > 0)' "a vertical mermaid file is headed TB"
+sm_assert `=(strpos(fileread("m30.md"), "Items run top to bottom") > 0)' "and says the items run top to bottom"
+sm_assert `=(strpos(fileread("m30.md"), "left to right") == 0)' "and never says left to right"
+
+* ---- band: a name without an extension, and nolegend ----
+capture noisily surveymap band j30.tsv, saving("bands") width(1000)
+sm_assert `=(_rc == 0)' "band accepts saving() without an extension"
+sm_pngdim bands.png
+sm_assert `=(r(w) == 1000)' "it writes a .png and width() applies"
+capture mkdir "v1.2"
+capture noisily surveymap band j30.tsv, saving("v1.2/bands")
+capture confirm file "v1.2/bands.png"
+sm_assert `=(_rc == 0)' "a dot in the folder name is not an extension"
+capture noisily surveymap band j30.tsv, saving("leg.svg")
+capture noisily surveymap band j30.tsv, saving("noleg.svg") nolegend
+sm_fcount leg.svg "Declined"
+sm_assert `=(r(n) == 1)' "band draws its legend"
+sm_fcount noleg.svg "Declined"
+sm_assert `=(r(n) == 0)' "nolegend leaves it off"
+
+* ---- the demo prints a link that loads its survey, and the scans run ----
+clear
+capture log close l30
+quietly log using d30.log, name(l30) text replace
+capture noisily surveymap demo
+quietly log close l30
+sm_fcount d30.log "use demo_survey.dta, clear"
+sm_assert `=(r(n) == 1)' "the demo lists the line that loads its survey"
+sm_fcount d30.log "routes voters around the"
+sm_assert `=(r(n) == 1)' "and says who is routed around the reason item"
+use "surveymap_demo/demo_survey.dta", clear
+capture noisily surveymap, branch(age = cut(30 50 65)) ///
+    out("surveymap_demo/demo_age.tsv") noreceipt replace
+sm_assert `=(_rc == 0)' "the banded-gate scan of the demo runs"
+capture noisily surveymap, profile(declined) ///
+    out("surveymap_demo/demo_prof.tsv") noreceipt replace
+sm_assert `=(_rc == 0)' "the profile() scan of the demo runs"
+capture program drop sm_pngdim
 cd ..
 
 * ---------------------------------------------------------------- summary ----

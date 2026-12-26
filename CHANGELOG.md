@@ -1,5 +1,15 @@
 # surveymap changelog
 
+## 0.8.8 (2026-12-25)
+
+- `layout(vertical)` also draws the PNG and SVG map from top to bottom, one
+  column per lane.
+- `surveymap band` writes a `.png` when the name in `saving()` has no extension,
+  and `nolegend` leaves the legend off.
+- The heading of the mermaid `.md` file names the direction of the map.
+- `surveymap demo` lists a link that loads the demo survey before the last two
+  scans.
+
 ## 0.8.7 (2026-12-11)
 
 - `width(#)` sets the pixel width of the PNG that `surveymap draw` and
