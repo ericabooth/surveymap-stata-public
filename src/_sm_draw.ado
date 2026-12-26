@@ -242,8 +242,18 @@ end
 program define _sm_draw_html, sclass
     args jfile hf jname embed replace noopen layout
     if strlower(substr(`"`hf'"', -5, .)) != ".html" local hf `"`hf'.html"'
-    _sm_renderhtml using `"`jfile'"', saving(`"`hf'"') name(`jname') ///
+    * the page writers read two globals; they do not outlive an error
+    local uacc : copy global SRH_ACC
+    local upfx : copy global SRH_PFX
+    capture noisily _sm_renderhtml using `"`jfile'"', saving(`"`hf'"') name(`jname') ///
         layout(`layout') `embed' `replace'
+    local rc = _rc
+    if `rc' {
+        capture macro drop SRH_ACC SRH_PFX
+        if `"`macval(uacc)'"' != "" global SRH_ACC : copy local uacc
+        if `"`macval(upfx)'"' != "" global SRH_PFX : copy local upfx
+        exit `rc'
+    }
     sreturn local out `"`hf'"'
     if "`embed'" != "" {
         di as txt `"surveymap draw: fragment written; drop it into your page's body"'
