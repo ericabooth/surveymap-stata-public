@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_paths -- the response-flow view behind -surveymap paths-.
 *!
 *! The flow map (surveymap scan + draw) follows the ROUTING: who was shown
@@ -129,7 +129,10 @@ program define _sm_paths, rclass
         local ++t
         local wording : variable label `v'
         * a backtick or a dollar sign in a label would be read as a macro
-        mata: st_local("wording", subinstr(subinstr(st_local("wording"), char(96), char(39)), char(36), char(7)))
+        mata: st_local("wording", subinstr(subinstr(subinstr(st_local("wording"), char(96), char(39)), char(34), char(39)), char(36), char(7)))
+        * Stata cannot read a quoted text that opens with an apostrophe and has a
+        * closing parenthesis later, so there the apostrophe is a curly one
+        mata: st_local("wording", substr(st_local("wording"), 1, 1) == char(39) & strpos(st_local("wording"), ")") ? uchar(8217) + substr(st_local("wording"), 2, .) : st_local("wording"))
         if `"`wording'"' == "" local wording "`v'"
         local lab_`t' `"`wording'"'
         local v_`t' "`v'"
@@ -192,7 +195,10 @@ program define _sm_paths, rclass
                 local iv = int(`RR'[`i', 1])
                 frame `smpwork': capture local dec : label `rvl' `iv', strict
             }
-            mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
+            mata: st_local("dec", subinstr(subinstr(subinstr(st_local("dec"), char(96), char(39)), char(34), char(39)), char(36), char(7)))
+            * Stata cannot read a quoted text that opens with an apostrophe and has a
+            * closing parenthesis later, so there the apostrophe is a curly one
+            mata: st_local("dec", substr(st_local("dec"), 1, 1) == char(39) & strpos(st_local("dec"), ")") ? uchar(8217) + substr(st_local("dec"), 2, .) : st_local("dec"))
             if `"`dec'"' == "" local dec "`vtxt'"
             local dec_`t'_`rk`i'' `"`dec'"'
         }
@@ -285,6 +291,19 @@ program define _sm_paths, rclass
     if !_rc & "`jrep'" == "" {
         di as err `"surveymap paths: `out' exists; add replace to overwrite"'
         exit 602
+    }
+    * the journal and the page are two files
+    if "`nodraw'" == "" {
+        local hf `"`saving'"'
+        if `"`hf'"' == "" local hf "surveymap_paths.html"
+        if strlower(substr(`"`hf'"', -5, .)) != ".html" local hf `"`hf'.html"'
+        _sm_isabs `"`out'"'
+        local jkey `"`r(key)'"'
+        _sm_isabs `"`hf'"'
+        if `"`r(key)'"' == `"`jkey'"' {
+            di as err `"surveymap paths: out() and the page would both be `hf'; give out() another name"'
+            exit 198
+        }
     }
     * the page's name is checked before the journal is written
     if `"`saving'"' != "" & "`nodraw'" == "" & "`replace'" == "" {

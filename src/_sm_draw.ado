@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_draw -- dispatcher behind -surveymap draw-.  Resolves which journal to
 *! draw, picks the renderer from export(), applies the read-time prune rules,
 *! and handles the open-in-browser courtesy for HTML output.
@@ -115,6 +115,20 @@ program define _sm_draw, rclass
         }
     }
     frame drop `PJ'
+    * ---- the journal is the input: a page is never written over it ------
+    if "`export'" == "html" {
+        local hf `"`saving'"'
+        if `"`hf'"' == "" local hf = cond(`ispaths', "surveymap_paths.html", "surveymap_map.html")
+        if strlower(substr(`"`hf'"', -5, .)) != ".html" local hf `"`hf'.html"'
+        _sm_isabs `"`jfile'"'
+        local jkey `"`r(key)'"'
+        _sm_isabs `"`hf'"'
+        if `"`r(key)'"' == `"`jkey'"' {
+            di as err `"surveymap draw: `hf' is the journal; give saving() another name"'
+            exit 602
+        }
+    }
+
     if `ispaths' {
         if "`export'" != "html" {
             di as err "surveymap draw: a paths journal draws as html only"

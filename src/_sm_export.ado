@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_export -- the journal as a dataset or an Excel tracker.  Count and
 *! percentage columns arrive numeric; text columns stay text.  The xlsx form
 *! is the point: a three-sheet tracker (items, branch lanes, lane-by-item
@@ -122,8 +122,10 @@ program define _sm_export, rclass
             if strpos(`"`base'"', ".") == 0 local saving `"`saving'.`format'"'
         }
         * the journal is the input: never write the export over it
-        mata: st_local("own", strofreal(pathresolve(pwd(), st_local("saving")) == pathresolve(pwd(), st_local("jfile"))))
-        if `own' {
+        _sm_isabs `"`jfile'"'
+        local jkey `"`r(key)'"'
+        _sm_isabs `"`saving'"'
+        if `"`r(key)'"' == `"`jkey'"' {
             di as err `"surveymap export: `saving' is the journal; give saving() another name"'
             exit 602
         }

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
+{* *! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}
@@ -454,7 +454,8 @@ Several gates go in one {opt branch()} separated by commas, because
 {pstd}
 The lanes always partition the sample: the categories you kept, one {bf:other}
 lane for the rest, and one {bf:no answer} lane for the people who left the gate
-blank. Add the lane counts and you get the number of respondents in scope, so
+blank. A gate has at most 30 lanes of its own; {cmd:surveymap} prints a message
+and puts the respondents in any further categories in the {bf:other} lane. Add the lane counts and you get the number of respondents in scope, so
 you can check that nobody was lost and nobody was counted twice. The package's test
 battery asserts it on every gate.{p_end}
 
@@ -916,7 +917,9 @@ that scope.{p_end}
 {pstd}
 {opt nonresponse()} and {opt refusedcode()} do different jobs, so set both when
 your survey codes its refusals numerically. {opt nonresponse()} moves coded
-values out of answered and into declined everywhere in the map.
+values out of answered and into declined in the counts of every item. On a gate
+that is not banded, such a code still has a lane of its own; recode it to an
+extended missing value to put those respondents in the {bf:no answer} lane.
 {opt refusedcode()} tells {cmd:profile(refused)} which one of those codes is a
 refusal as opposed to a don't know, and changes nothing else.{p_end}
 
@@ -1165,6 +1168,10 @@ output. Every figure it gives you is a count or a share of a count.{p_end}
 {synopt:{cmd:r(n_sequences)}}after {cmd:paths}: distinct complete answer sequences{p_end}
 {synopt:{cmd:r(n_unique)}}after {cmd:paths}: interviews on unique complete routes{p_end}
 {synopt:{cmd:r(nitems)}}after {cmd:band}: columns drawn{p_end}
+{synopt:{cmd:r(folded)}}after {cmd:draw}: categories folded into {bf:other}{p_end}
+{synopt:{cmd:r(N_items)}}after {cmd:export}: item rows{p_end}
+{synopt:{cmd:r(N_branches)}}after {cmd:export}: category rows{p_end}
+{synopt:{cmd:r(N_cells)}}after {cmd:export}: lane-by-item rows{p_end}
 {synopt:{cmd:r(devmax)}}after {cmd:band}: largest gap, in respondents, between an item's three counts and the sample; assert this is 0{p_end}
 {p2col 5 22 26 2: Macros}{p_end}
 {synopt:{cmd:r(journal)}}path to the journal file{p_end}
@@ -1173,6 +1180,7 @@ output. Every figure it gives you is a count or a share of a count.{p_end}
 {synopt:{cmd:r(notmapped)}}after {opt verify()}: declared items that are not in the map{p_end}
 {synopt:{cmd:r(output)}}after {cmd:draw}: the file it wrote{p_end}
 {synopt:{cmd:r(file)}}after {cmd:export}: the tracker it wrote{p_end}
+{synopt:{cmd:r(format)}}after {cmd:export}: {cmd:xlsx}, {cmd:csv}, or {cmd:dta}{p_end}
 {p2colreset}{...}
 
 {pstd}

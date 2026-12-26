@@ -2163,8 +2163,8 @@ capture log close l30
 quietly log using d30.log, name(l30) text replace
 capture noisily surveymap demo
 quietly log close l30
-sm_fcount d30.log "use demo_survey.dta, clear"
-sm_assert `=(r(n) == 1)' "the demo lists the line that loads its survey"
+sm_fcount d30.log "surveymap_demo/demo_survey.dta"
+sm_assert `=(r(n) == 2)' "the demo lists the line that loads its survey"
 sm_fcount d30.log "routes voters around the"
 sm_assert `=(r(n) == 1)' "and says who is routed around the reason item"
 use "surveymap_demo/demo_survey.dta", clear

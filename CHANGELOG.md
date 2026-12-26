@@ -1,5 +1,16 @@
 # surveymap changelog
 
+## 0.8.11 (2026-12-27)
+
+- A gate with more than 30 categories has 30 lanes, the categories named in
+  `branch()` first, and an **other** lane with everyone else. The scan prints a
+  message.
+- Variable and value labels may begin with an apostrophe and hold a closing
+  parenthesis.
+- An output file may not be the journal that is read, the `verify()` file, or
+  the other output of `paths`, in any letter case.
+- `surveymap demo` shows the full path in its `use` line.
+
 ## 0.8.10 (2026-12-27)
 
 - Weighted percentages keep their precision when the weights are small, and the

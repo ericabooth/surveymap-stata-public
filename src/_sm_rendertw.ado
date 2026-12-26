@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertw : draw a surveymap journal (schema v2) as a native twoway
 *!            boxes-and-arrows figure, for a paper or a slide
 *!

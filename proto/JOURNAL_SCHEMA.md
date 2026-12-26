@@ -92,6 +92,8 @@ as zero.
   Segments do not nest in v1: lanes split at the gate, run the segment, and
   merge before the next gate.
 - Lanes partition the scope: kept categories + `other` (pooled) + `noanswer`.
+  A gate with more than 30 categories has an `other` row, with `pooled` = 1, in
+  the journal itself.
   Lane counts must sum to the survey `n_asked`.
 - Skip detection: category v of gate g "routes around" item i when the answer
   rate of i within g==v is <= dlow (default 2%) while the rate within the

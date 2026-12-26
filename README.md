@@ -173,7 +173,7 @@ surveymap, branch(party = 1 3, voted = 1)   // two gates, comma separated
 surveymap, branch(party, voted)             // two gates, every category of each
 ```
 
-Lanes always partition the sample: the categories you kept, one **other** lane for the rest, one **no answer** lane for people who left the gate blank. Their counts sum to the number of respondents in scope, so nobody is lost and nobody is double counted. The test battery asserts this on every gate.
+Lanes always partition the sample: the categories you kept, one **other** lane for the rest, one **no answer** lane for people who left the gate blank. A gate has at most 30 lanes of its own, and respondents in any further categories are in the **other** lane. Their counts sum to the number of respondents in scope, so nobody is lost and nobody is double counted. The test battery asserts this on every gate.
 
 The lanes open where the gate's questions are, not necessarily in the next column. A party question asked early can gate primary-turnout questions much later, and the lanes belong where those questions are; the map heads each block with **split by party** so you always know which question opened it.
 

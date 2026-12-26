@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertext -- emit a mermaid flowchart LR from a surveymap journal
 *! (TSV, 20 columns).
 *!
@@ -590,9 +590,8 @@ end
 * make label text safe inside a mermaid quoted string -> s(o)
 program define _srt_esc, sclass
     args t
-    local t = subinstr(`"`t'"', char(34), "'", .)
-    local t = subinstr(`"`t'"', "[", "(", .)
-    local t = subinstr(`"`t'"', "]", ")", .)
+    * in Mata, so that no label text is read as part of an expression
+    mata: st_local("t", subinstr(subinstr(subinstr(st_local("t"), char(34), "'"), "[", "("), "]", ")"))
     sreturn clear
     sreturn local o `"`t'"'
 end

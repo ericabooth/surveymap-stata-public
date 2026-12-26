@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! surveymap: map how respondents moved through a survey
 *!
 *! The data in memory are a survey: one row per respondent, one column per
@@ -208,6 +208,13 @@ program define surveymap, rclass
         if _rc {
             di as err `"surveymap verify: `verify' not found"'
             exit 601
+        }
+        _sm_isabs `"`verify'"'
+        local vkey `"`r(key)'"'
+        _sm_isabs `"`out'"'
+        if `"`r(key)'"' == `"`vkey'"' {
+            di as err `"surveymap: `out' is the verify() file; give out() another name"'
+            exit 198
         }
     }
 
@@ -670,7 +677,10 @@ program define surveymap, rclass
         local str_`: list posof "`v'" in vlist' = `isstr'
         frame `smwork': local vlb : variable label `v'
         * a backtick or a dollar sign in a label would be read as a macro
-        mata: st_local("vlb", subinstr(subinstr(st_local("vlb"), char(96), char(39)), char(36), char(7)))
+        mata: st_local("vlb", subinstr(subinstr(subinstr(st_local("vlb"), char(96), char(39)), char(34), char(39)), char(36), char(7)))
+        * Stata cannot read a quoted text that opens with an apostrophe and has a
+        * closing parenthesis later, so there the apostrophe is a curly one
+        mata: st_local("vlb", substr(st_local("vlb"), 1, 1) == char(39) & strpos(st_local("vlb"), ")") ? uchar(8217) + substr(st_local("vlb"), 2, .) : st_local("vlb"))
         local lab_`: list posof "`v'" in vlist' `"`vlb'"'
         if `"`lab_`: list posof "`v'" in vlist''"' == "" local lab_`: list posof "`v'" in vlist' `"`v'"'
     }
@@ -1007,7 +1017,10 @@ program define surveymap, rclass
                     local iv = int(`RR'[`i', 1])
                     frame `smwork': capture local dec : label `rvl' `iv', strict
                 }
-                mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
+                mata: st_local("dec", subinstr(subinstr(subinstr(st_local("dec"), char(96), char(39)), char(34), char(39)), char(36), char(7)))
+                * Stata cannot read a quoted text that opens with an apostrophe and has a
+                * closing parenthesis later, so there the apostrophe is a curly one
+                mata: st_local("dec", substr(st_local("dec"), 1, 1) == char(39) & strpos(st_local("dec"), ")") ? uchar(8217) + substr(st_local("dec"), 2, .) : st_local("dec"))
                 if `"`dec'"' == "" local dec "`vtxt'"
                 local pooled "."
                 if `rk`i'' > `responses' local pooled "1"
@@ -1037,13 +1050,22 @@ program define surveymap, rclass
         local capped = 0
         if `ncats' > 30 {
             local capped = 1
-            local cats2 ""
-            local kk = 0
+            * the 30 lanes are the categories branch() names, then the first
+            * of the rest; everyone else goes in the other lane
+            local pick : list cats & keep
             foreach c of local cats {
-                local ++kk
-                if `kk' <= 30 local cats2 `"`cats2' `c'"'
+                local pick : list pick | c
             }
-            local cats = strtrim(`"`cats2'"')
+            local cats2 ""
+            forvalues kk = 1/30 {
+                local cats2 `"`cats2' `: word `kk' of `pick''"'
+            }
+            local cats : list cats & cats2
+            local ocond "!missing(`g')"
+            foreach c of local cats {
+                local ocond `"`ocond' & `g' != `c'"'
+            }
+            di as txt "surveymap: `g' has `ncats' categories; 30 are mapped, and the rest are in the other lane"
         }
         local lanevals ""
         foreach c of local cats {
@@ -1070,7 +1092,10 @@ program define surveymap, rclass
                 * labels can only be read where the banding happened
                 if `"`vlbl'"' != "" local dec : label `vlbl' `c', strict
             }
-            mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
+            mata: st_local("dec", subinstr(subinstr(subinstr(st_local("dec"), char(96), char(39)), char(34), char(39)), char(36), char(7)))
+            * Stata cannot read a quoted text that opens with an apostrophe and has a
+            * closing parenthesis later, so there the apostrophe is a curly one
+            mata: st_local("dec", substr(st_local("dec"), 1, 1) == char(39) & strpos(st_local("dec"), ")") ? uchar(8217) + substr(st_local("dec"), 2, .) : st_local("dec"))
             local ctext "`c'"
             if `"`dec'"' != "" & `"`dec'"' != "`c'" local ctext `"`dec'"'
             local ++seq
@@ -1081,6 +1106,20 @@ program define surveymap, rclass
             _sm_wrow `JH' `seq' cat `"`g'"' `p_`: list posof "`g'" in vlist'' `"`ctext'"' `"`c'"'    ///
                 `"`g'"' `nc' "." "." "." `"`pct'"' "." "." "." "."         ///
                 `"`pooled'"' "." note "." `"`wnc'"' "." "."
+        }
+        * one row for everyone past the thirtieth category
+        if `capped' {
+            frame `smwork' {
+                quietly count if `ocond'
+                local nc = r(N)
+                _sm_wsum "`wvar'" "`ocond'"
+                local wnc "`s(o)'"
+            }
+            local ++seq
+            local pct = string(100 * `nc' / `N', "%9.1f")
+            _sm_wrow `JH' `seq' cat `"`g'"' `p_`: list posof "`g'" in vlist'' "other (pooled)" "other" ///
+                `"`g'"' `nc' "." "." "." `"`pct'"' "." "." "." "."         ///
+                "1" "." note "." `"`wnc'"' "." "."
         }
         * one row for the respondents who left the gate blank
         frame `smwork' {
@@ -1100,7 +1139,7 @@ program define surveymap, rclass
             local ++seq
             _sm_wrow `JH' `seq' note `"`g'"' `p_`: list posof "`g'" in vlist'' "." "." `"`g'"' "."  ///
                 "." "." "." "." "." "." "." "." "." "." warn               ///
-                `"!! `g' has `ncats' categories; the 30 first are mapped"'
+                `"!! `g' has `ncats' categories; 30 are mapped, and the rest are in the other lane"'
         }
 
         * cell rows: each lane against each item in the gate's segment
@@ -1108,6 +1147,7 @@ program define surveymap, rclass
         * journal holds the whole picture and the reader folds it, so a draw
         * can change prune() or ask for noprune without a rescan
         local segl `"`allrows'"'
+        if `capped' local segl `"`segl' other"'
         if `nblank' > 0 local segl `"`segl' noanswer"'
         local gidx = 0
         local gj = 0
@@ -1120,6 +1160,7 @@ program define surveymap, rclass
             foreach c of local segl {
                 frame `smwork' {
                     if "`c'" == "noanswer" local cond "missing(`g')"
+                    else if "`c'" == "other" local cond "`ocond'"
                     else local cond "`g' == `c'"
                     quietly count if `cond'
                     local nlane = r(N)
@@ -1583,7 +1624,7 @@ program define _sm_receipt
         di as txt "everyone in a category happened to skip looks the same in the data."
     }
     if `NG' > 0 {
-        di as txt "`NG' gate" cond(`NG' == 1, "", "s") " drawn with `NC' categories.  " ///
+        di as txt "`NG' gate" cond(`NG' == 1, "", "s") " drawn with `NC' " cond(`NC' == 1, "category", "categories") ".  " ///
             `"{stata surveymap draw:Draw the map} to see the lanes."'
     }
     else {
@@ -1718,8 +1759,8 @@ program define _sm_demo
         as txt "    the same map down a page"
     di as txt ""
     di as txt "Two more gates to try on this survey (load it first):"
-    di as txt `"    {stata use "`d'/demo_survey.dta", clear:use demo_survey.dta, clear}"' ///
-        as txt "                    the demo survey"
+    di as txt `"    {stata use "`d'/demo_survey.dta", clear:use "`d'/demo_survey.dta", clear}"' ///
+        as txt "   the demo survey"
     di as txt `"    {stata surveymap, branch(age = cut(30 50 65)) out("`d'/demo_age.tsv") replace:surveymap, branch(age = cut(30 50 65))}"' ///
         as txt "   band a continuous item"
     di as txt `"    {stata surveymap, profile(declined) out("`d'/demo_prof.tsv") replace:surveymap, profile(declined)}"' ///

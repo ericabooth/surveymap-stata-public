@@ -1,4 +1,4 @@
-*! version 0.8.10  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.11  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_jprune -- apply the prune rules to a surveymap journal before a
 *! reader (receipt, HTML map, mermaid, Excel) sees it.
 *!
@@ -101,7 +101,8 @@ program define _sm_jprune, sclass
         quietly levelsof gatevar if class == "cat", local(gates) clean
         foreach g of local gates {
             * rank real categories by n (noanswer handled after)
-            quietly count if class == "cat" & gatevar == "`g'" & value != "noanswer"
+            * (an other row from the scan is folded already and has no rank)
+            quietly count if class == "cat" & gatevar == "`g'" & !inlist(value, "noanswer", "other")
             local nc = r(N)
             quietly replace sm_fold = 1 if class == "cat" & gatevar == "`g'" ///
                 & value != "noanswer" ///
@@ -123,14 +124,14 @@ program define _sm_jprune, sclass
             * never fold everything: if no real category survives, keep the
             * largest so the gate still draws
             quietly count if class == "cat" & gatevar == "`g'" ///
-                & value != "noanswer" & !sm_fold
+                & !inlist(value, "noanswer", "other") & !sm_fold
             if r(N) == 0 {
                 tempvar rk2
                 quietly gsort -sm_n sm_row
                 quietly gen long `rk2' = sum(class == "cat" & gatevar == "`g'" ///
-                    & value != "noanswer")
+                    & !inlist(value, "noanswer", "other"))
                 quietly replace sm_fold = 0 if class == "cat" & gatevar == "`g'" ///
-                    & value != "noanswer" & `rk2' == 1
+                    & !inlist(value, "noanswer", "other") & `rk2' == 1
                 drop `rk2'
                 sort sm_row
             }
