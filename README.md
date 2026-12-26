@@ -159,7 +159,7 @@ The two kinds of disagreement mean different things. An item the map routes but 
 
 It works in reverse too: on a new delivery, scan first and use the `gated_by` output as the draft skip-logic table, then check that draft against the questionnaire.
 
-**The disagreement is drawn, not just counted.** A number in a receipt is something somebody has to go looking for, so `verify()` appends its verdict to the journal as `note` rows and the HTML map and the mermaid text mark the item with `!?`, on the spine or inside a fan; the HTML page adds the declared and observed counts on hover. The PNG/SVG figure does not show the mark. The journal schema is append-only and read by name, so those rows cannot disturb a reader that ignores them, and a journal written without `verify()` draws exactly as before. `!?` means the questionnaire and the file disagree; `!!` still means the declines on an item come to more than 5 percent of the respondents in scope.
+**Disagreements are marked on the map.** `verify()` appends its verdict to the journal as `note` rows and the HTML map and the mermaid text mark the item with `!?`, on the spine or inside a fan; the HTML page adds the declared and observed counts on hover. The PNG/SVG figure does not show the mark. The journal schema is append-only and read by name, so those rows cannot disturb a reader that ignores them, and a journal written without `verify()` draws exactly as before. `!?` means the questionnaire and the file disagree; `!!` still means the declines on an item come to more than 5 percent of the respondents in scope.
 
 ## Branching
 
