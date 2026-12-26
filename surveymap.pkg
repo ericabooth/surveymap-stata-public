@@ -5,10 +5,10 @@ d surveymap reads a survey dataset with one row per respondent and items
 d in questionnaire order. For each item it reports how many respondents
 d answered, declined, or were routed around it by skip logic inferred from
 d the responses. Declared or detected branching variables split the flow
-d into lanes with counts and percentages. Output is a Results-window
-d receipt, an HTML flow map, mermaid text, PNG or SVG graphs, and an Excel
-d tracker. surveymap paths draws an alluvial view of the most common
-d answer sequences across up to twelve items.
+d into lanes with counts and percentages. The output is a table in the
+d Results window, an HTML flow map, the same map as mermaid text, PNG or
+d SVG graphs, and an Excel workbook. surveymap paths draws an alluvial
+d view of the most common answer sequences across up to twelve items.
 d
 d Requires: Stata version 16
 d
