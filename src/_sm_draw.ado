@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_draw -- dispatcher behind -surveymap draw-.  Resolves which journal to
 *! draw, picks the renderer from export(), applies the read-time prune rules,
 *! and handles the open-in-browser courtesy for HTML output.
@@ -81,6 +81,10 @@ program define _sm_draw, rclass
         }
     }
 
+    if "`embed'" != "" & "`export'" != "html" {
+        di as txt "surveymap draw: embed applies to export(html) only and is ignored"
+    }
+
     * ---- layout ---------------------------------------------------------
     * A questionnaire is a sequence, so it reads either way.  Left to right
     * suits a slide and a wide screen; top to bottom suits a report page, a
@@ -116,6 +120,9 @@ program define _sm_draw, rclass
             di as err "surveymap draw: a paths journal draws as html only"
             di as err "    surveymap draw `jfile', export(html) saving(...)"
             exit 198
+        }
+        if "`layout'" == "vertical" {
+            di as txt "surveymap draw: a paths journal runs left to right; layout(vertical) is ignored"
         }
         local hf `"`saving'"'
         if `"`hf'"' == "" local hf "surveymap_paths.html"

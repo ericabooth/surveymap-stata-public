@@ -1,8 +1,8 @@
 v 3
 d surveymap: map how respondents moved through a survey
 d
-d surveymap reads a survey dataset in memory -- one row per respondent,
-d columns in questionnaire order -- and maps the flow: who was asked each
+d surveymap reads a survey dataset in memory (one row per respondent,
+d columns in questionnaire order) and maps the flow: who was asked each
 d item, who answered, who was routed around it by skip logic (read from the
 d responses themselves), and who declined.  Declared or detected branching
 d variables split the flow into lanes with counts and percentages on every
@@ -21,7 +21,7 @@ d
 d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: email eric.a.booth@gmail.com
 d
-d Distribution-Date: 20261226
+d Distribution-Date: 20261227
 f src/surveymap.sthlp
 f src/surveymap.ado
 f src/_sm_branch.ado

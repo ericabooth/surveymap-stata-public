@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_export -- the journal as a dataset or an Excel tracker.  Count and
 *! percentage columns arrive numeric; text columns stay text.  The xlsx form
 *! is the point: a three-sheet tracker (items, branch lanes, lane-by-item
@@ -40,8 +40,16 @@ program define _sm_export, rclass
     * ---- format: explicit, else the saving() extension, else xlsx --------
     local format = strlower("`format'")
     if inlist("`format'", "excel", "xls") local format "xlsx"
+    local lo = strlower(`"`saving'"')
+    local sext ""
+    foreach e in dta csv xlsx {
+        if substr(`"`lo'"', -strlen(".`e'"), .) == ".`e'" local sext "`e'"
+    }
+    if "`format'" != "" & "`sext'" != "" & "`sext'" != "`format'" {
+        di as err "surveymap export: saving() names a .`sext' file, but format() asks for `format'"
+        exit 198
+    }
     if "`format'" == "" {
-        local lo = strlower(`"`saving'"')
         if substr(`"`lo'"', -4, .) == ".dta"       local format "dta"
         else if substr(`"`lo'"', -4, .) == ".csv"  local format "csv"
         else if substr(`"`lo'"', -5, .) == ".xlsx" local format "xlsx"
@@ -114,6 +122,11 @@ program define _sm_export, rclass
             if strpos(`"`base'"', ".") == 0 local saving `"`saving'.`format'"'
         }
         local outfile `"`saving'"'
+        capture confirm file `"`outfile'"'
+        if !_rc & "`replace'" == "" {
+            di as err `"surveymap export: file `outfile' already exists; specify replace"'
+            exit 602
+        }
     }
 
     * ---- read-time prune, then load; the journal itself is never edited ---
@@ -121,10 +134,10 @@ program define _sm_export, rclass
         maxcats(`maxcats') `noprune'
     local src `"`s(jfile)'"'
 
-    capture frame drop _smexp
-    frame create _smexp
+    tempname smexp smexpi smexpb smexpf
+    frame create `smexp'
     local bad = 0
-    frame _smexp {
+    frame `smexp' {
         quietly import delimited `"`src'"', delimiter(tab) varnames(1) encoding("utf-8") ///
             stringcols(_all) bindquote(nobind) clear
         capture confirm variable class
@@ -133,12 +146,12 @@ program define _sm_export, rclass
         if _rc local bad = 1
     }
     if `bad' {
-        frame drop _smexp
+        frame drop `smexp'
         di as err `"surveymap: `jfile' is not a surveymap journal"'
         exit 459
     }
 
-    frame _smexp {
+    frame `smexp' {
         quietly count if class == "item"
         local nitems = r(N)
         quietly count if class == "cat"
@@ -151,7 +164,8 @@ program define _sm_export, rclass
         if "`format'" != "xlsx" {
             * numbers as numbers; "." was the journal's missing all along
             foreach v in seq position n_asked n_answered n_nonresp ///
-                n_sysmiss pct_answered rate gate pooled {
+                n_sysmiss pct_answered rate gate pooled       ///
+                w_asked w_answered pct_answered_w {
                 capture confirm variable `v'
                 if !_rc quietly destring `v', replace force
             }
@@ -167,12 +181,6 @@ program define _sm_export, rclass
         * under an ASCII temporary name and copied into place at the end.
         local xfinal `"`outfile'"'
         if ustrlen(`"`outfile'"') != strlen(`"`outfile'"') {
-            capture confirm file `"`xfinal'"'
-            if !_rc & `"`dictionary'"' == "" & "`replace'" == "" {
-                frame drop _smexp
-                di as err `"surveymap export: file `xfinal' already exists; specify replace"'
-                exit 602
-            }
             tempfile xtmp
             local outfile `"`xtmp'.xlsx"'
             if `"`dictionary'"' != "" copy `"`xfinal'"' `"`outfile'"'
@@ -184,9 +192,8 @@ program define _sm_export, rclass
         if `"`dictionary'"' != "" local sh1opt "sheetreplace"
 
         * ---- sm_items: the tracker rows, keyed "variable" -----------------
-        capture frame drop _smexpi
-        frame copy _smexp _smexpi
-        frame _smexpi {
+        frame copy `smexp' `smexpi'
+        frame `smexpi' {
             quietly keep if class == "item"
             rename var variable
             rename vallabel varlabel
@@ -204,12 +211,11 @@ program define _sm_export, rclass
             quietly export excel using `"`outfile'"', sheet("sm_items") ///
                 firstrow(variables) `sh1opt'
         }
-        frame drop _smexpi
+        frame drop `smexpi'
 
         * ---- sm_branches: one row per gate category ------------------------
-        capture frame drop _smexpb
-        frame copy _smexp _smexpb
-        frame _smexpb {
+        frame copy `smexp' `smexpb'
+        frame `smexpb' {
             quietly keep if class == "cat"
             rename vallabel label
             rename n_asked n
@@ -233,12 +239,11 @@ program define _sm_export, rclass
                 capture putexcel save
             }
         }
-        frame drop _smexpb
+        frame drop `smexpb'
 
         * ---- sm_flow: one row per lane x item cell -------------------------
-        capture frame drop _smexpf
-        frame copy _smexp _smexpf
-        frame _smexpf {
+        frame copy `smexp' `smexpf'
+        frame `smexpf' {
             quietly keep if class == "cell"
             rename var item
             rename n_asked n_lane
@@ -259,7 +264,7 @@ program define _sm_export, rclass
                 capture putexcel save
             }
         }
-        frame drop _smexpf
+        frame drop `smexpf'
 
         * a bold header row on each sheet, so it reads as a table; no harm
         * done if this Stata cannot style cells
@@ -280,7 +285,7 @@ program define _sm_export, rclass
             local outfile `"`xfinal'"'
         }
     }
-    frame drop _smexp
+    frame drop `smexp'
 
     * the journal is often an absolute path, so it gets a line of its own
     di as txt "surveymap export: `nitems' items"

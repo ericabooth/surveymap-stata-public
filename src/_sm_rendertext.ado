@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertext -- emit a mermaid flowchart LR from a surveymap journal
 *! (TSV, 20 columns).
 *!
@@ -136,7 +136,9 @@ program define _sm_rendertext
             quietly levelsof flags if class == "note" & var == "`vv'" & ///
                 strpos(flags, "verify=") == 1, local(vf) clean
         }
-        local vd_`vv' `"`vf'"'
+        forvalues p = 1/`K' {
+            if `"`v_`p''"' == `"`vv'"' local vd_`p' `"`vf'"'
+        }
     }
     * response rows (scan run with responses(k)) and the scope text
     local HASRESP = 0
@@ -390,7 +392,7 @@ program define _sm_rendertext
                             local warns = "`warns'" + cond("`warns'" == "", "", ",") + "`id'"
                         }
                     }
-                    if `"`vd_`v_`q'''"' != "" {
+                    if `"`vd_`q''"' != "" {
                         local clab `"`clab'<br/>!? declared routing disagrees"'
                         local warns = "`warns'" + cond("`warns'" == "", "", ",") + "`id'"
                     }
@@ -449,7 +451,7 @@ program define _sm_rendertext
         if `"`fl_`p''"' != "." & strpos(`"`fl_`p''"', "derived:") == 1 {
             local lab `"`lab'<br/>derived, not asked"'
         }
-        if `"`vd_`v_`p'''"' != "" {
+        if `"`vd_`p''"' != "" {
             local lab `"`lab'<br/>!? declared routing disagrees"'
             local isw = 1
         }

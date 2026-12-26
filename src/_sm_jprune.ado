@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_jprune -- apply the prune rules to a surveymap journal before a
 *! reader (receipt, HTML map, mermaid, Excel) sees it.
 *!
@@ -33,9 +33,9 @@ program define _sm_jprune, sclass
     sreturn local n_folded = 0
     if "`noprune'" != "" exit
 
-    capture frame drop _smpr
-    frame create _smpr
-    frame _smpr {
+    tempname smpr
+    frame create `smpr'
+    frame `smpr' {
         quietly import delimited `"`using'"', delimiter(tab) varnames(1) encoding("utf-8") ///
             stringcols(_all) bindquote(nobind) clear
         capture confirm variable class
@@ -47,18 +47,18 @@ program define _sm_jprune, sclass
     * the frame cannot be dropped from inside its own block: compute inside,
     * decide outside
     local bad = 0
-    frame _smpr {
+    frame `smpr' {
         capture confirm variable gatevar
         if _rc local bad = 1
     }
     if `bad' {
-        frame drop _smpr
+        frame drop `smpr'
         di as err `"surveymap: `using' is not a surveymap journal (no gatevar column)"'
         exit 459
     }
 
     * ---- defaults: the survey row recorded the scan's settings ----------
-    frame _smpr {
+    frame `smpr' {
         quietly levelsof flags if class == "survey", local(sflags) clean
     }
     if `prune' < 0 {
@@ -87,7 +87,7 @@ program define _sm_jprune, sclass
     }
 
     local nfold = 0
-    frame _smpr {
+    frame `smpr' {
         quietly gen long sm_row = _n
         quietly gen double sm_n   = real(n_asked)
         quietly gen double sm_pct = real(pct_answered)
@@ -141,13 +141,13 @@ program define _sm_jprune, sclass
         local nfold = r(N)
     }
     if `nfold' == 0 {
-        frame drop _smpr
+        frame drop `smpr'
         if "`quietly'" == "" exit
         exit
     }
 
     * ---- fold: aggregate cat and cell rows of folded categories ---------
-    frame _smpr {
+    frame `smpr' {
         * which (gate, value) pairs fold
         quietly gen byte sm_isfold = 0
         quietly levelsof gatevar if sm_fold, local(fg) clean
@@ -221,7 +221,7 @@ program define _sm_jprune, sclass
         }
         quietly export delimited using `"`jp'"', delimiter(tab) replace datafmt
     }
-    frame drop _smpr
+    frame drop `smpr'
     local note "folded `nfold' small categories into other (prune `prune'%, minn `minn', maxcats `maxcats')"
     * one line when it fits in 79 columns; past that the settings move to a
     * second line rather than wrap mid-word

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
+{* *! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "datadictionary" "help datadictionary"}{...}
 {vieweralsosee "mergemap" "help mergemap"}{...}
 {vieweralsosee "tabulate" "help tabulate"}{...}
@@ -106,7 +106,7 @@ opens in any browser with no internet connection.{p_end}
 {cmd:surveymap band} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
 {opt ti:tle(text)} {opt sub:title(text)} {opt not:e(text)} {opt names(spec)} {opt nn:ames(#)}
 {opt area} {opt bar} {opt areamin(#)} {opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}
-{opt wid:th(#)} {opt name(text)} {opt replace}]
+{opt wid:th(#)} {opt noleg:end} {opt name(text)} {opt replace}]
 
 {p 8 17 2}
 {cmd:surveymap export} [{it:journalfile}] [{cmd:,} {opt sav:ing(filename)}
@@ -268,7 +268,7 @@ put the item base at respondents minus valid skips, which is
 
 
 {pstd}
-{bf:You do not have to take the arithmetic on trust.} Every respondent in scope
+{bf:The scan checks its own counts.} Every respondent in scope
 falls into exactly one of answered, declined or not shown at every item, so
 those three counts must add to the sample on every row. {cmd:surveymap} checks
 that at scan time and prints the verdict at the foot of the receipt, because a
@@ -500,7 +500,12 @@ tails as missing, and lanes that dropped the tails would stop adding up to the
 sample. Expect labels taken from the breaks themselves, so {cmd:cut(25 35 45 65)}
 gives you {bf:under 25}, {bf:25 to 34}, {bf:35 to 44}, {bf:45 to 64} and
 {bf:65 and over}, and a {cmd:q()} band is labelled with the range it
-covers.{p_end}
+covers. An item with fractional values is labelled {bf:25 to under 35} instead.{p_end}
+
+{pstd}
+A declined answer is never banded. Extended missings, and the codes you list in
+{opt nonresponse()}, count as declined on the banded item too, and those
+respondents go into the {bf:no answer} lane.{p_end}
 
 
 {marker profile}{...}
@@ -735,7 +740,8 @@ after the gate. A party question asked early can gate primary-turnout questions 
 {pstd}
 {bf:Which way it runs.} {opt layout(vertical)} turns the map on its side: items
 run down the page and a gate spreads its lanes across it, one column per lane.
-It applies to all four {opt export()} formats.
+It applies to all four {opt export()} formats of a scan journal; a paths journal
+always runs left to right.
 Choose vertical for a report or a README, because a page scrolls downward and a
 long instrument is taller than any screen is wide. Choose the horizontal default
 for a slide or a wide monitor. A mermaid map, in either layout, puts each lane in a
@@ -938,7 +944,7 @@ want the small categories back.{p_end}
 {synopt :{opt sav:ing(filename)}}where to write it{p_end}
 {synopt :{opt high:light(spec)}}on a paths journal, redraw with this highlight; see {help surveymap##paths:The paths subcommand}{p_end}
 {synopt :{opt name(text)}}what to call the survey on the page{p_end}
-{synopt :{opt embed}}a fragment for someone else's page, not a whole document{p_end}
+{synopt :{opt embed}}a fragment for someone else's page, not a whole document; with {cmd:export(html)} only{p_end}
 {synopt :{opt maxn:odes(#)}}the most columns {cmd:surveymap} draws in a {cmd:png}/{cmd:svg} figure; default {cmd:14}. Past it {cmd:surveymap} stops with a message pointing you at {cmd:export(html)}{p_end}
 {synopt :{opt wid:th(#)}}the PNG's width in pixels, a whole number from 400 to 8000; default {cmd:2000}. Ignored, with a note, by {cmd:export(html)} and {cmd:export(mermaid)}{p_end}
 {synopt :{opt noop:en}}write the page but do not open a browser{p_end}
@@ -950,7 +956,7 @@ want the small categories back.{p_end}
 
 {synoptset 26 tabbed}{...}
 {synopt :{opt sav:ing(filename)}}where to write it; the extension picks the format, and a name with no extension gets the format's own ({cmd:.xlsx}, {cmd:.dta} or {cmd:.csv}){p_end}
-{synopt :{opt f:ormat(xlsx|dta|csv)}}the format, when {opt saving()} does not say{p_end}
+{synopt :{opt f:ormat(xlsx|dta|csv)}}the format, when {opt saving()} does not say; a format that disagrees with the extension is an error{p_end}
 {synopt :{opt dict:ionary(filename)}}add the sheets to an existing {helpb datadictionary} workbook{p_end}
 {synopt :{opt replace}}overwrite a tracker named in {opt saving()}; the default {cmd:surveymap_tracker.xlsx} is always overwritten{p_end}
 {synoptline}
@@ -969,6 +975,7 @@ want the small categories back.{p_end}
 {synopt :{opt areamin(#)}}switch from bars to area above this many items; default {cmd:60}{p_end}
 {synopt :{opt xsi:ze(#)} {opt ysi:ze(#)} {opt sc:ale(#)}}figure inches and text scaling{p_end}
 {synopt :{opt wid:th(#)}}a bitmap's width in pixels, a whole number from 400 to 8000; default {cmd:2400}. Ignored, with a note, when {opt saving()} names a vector file{p_end}
+{synopt :{opt noleg:end}}leave the legend off{p_end}
 {synopt :{opt name(text)}}the Stata graph name{p_end}
 {synopt :{opt replace}}accepted, as in the other subcommands; {cmd:band} overwrites the file named in {opt saving()} with or without it{p_end}
 {synoptline}

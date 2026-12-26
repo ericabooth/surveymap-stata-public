@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_isabs -- is this path absolute?  Returns the answer in r(abs), 1 or 0.
 *!
 *! Absolute on any platform surveymap supports:

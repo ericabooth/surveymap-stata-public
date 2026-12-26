@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! surveymap: map how respondents moved through a survey
 *!
 *! The data in memory are a survey: one row per respondent, one column per
@@ -312,9 +312,9 @@ program define surveymap, rclass
     * ---- work in a frame copy: the user's data are never touched ---------
     tempvar tflag
     quietly gen byte `tflag' = `touse'
-    capture frame drop _smwork
-    frame put `vlist' `tflag' `wvar', into(_smwork)
-    frame _smwork {
+    tempname smwork
+    frame put `vlist' `tflag' `wvar', into(`smwork')
+    frame `smwork' {
         quietly keep if `tflag'
         quietly drop `tflag'
     }
@@ -322,7 +322,7 @@ program define surveymap, rclass
     * the weighted scope total, which every item row reports as w_asked
     local WTOT "."
     if "`wvar'" != "" {
-        frame _smwork {
+        frame `smwork' {
             _sm_wsum "`wvar'" "1"
             local WTOT "`s(o)'"
         }
@@ -378,7 +378,7 @@ program define surveymap, rclass
             }
         }
 
-        frame _smwork {
+        frame `smwork' {
             capture confirm variable `pvname'
             if !_rc {
                 di as err "profile(): `pvname' is already a column in the data"
@@ -447,8 +447,8 @@ program define surveymap, rclass
         local gv1 `"`pvname'"'
         local gk1 ""
         local gr1 `"`pband'"'
-        if "`pkind'" != "share" local pcount_`pvname' = 1
-        if "`pkind'" == "share" local pshare_`pvname' = 1
+        if "`pkind'" != "share" local pcount_`: list posof "`pvname'" in vlist' = 1
+        if "`pkind'" == "share" local pshare_`: list posof "`pvname'" in vlist' = 1
         * Where a respondent stopped only has one boundary that is not a
         * judgement call: did they reach the last item or not.  Quartiles of
         * a stopping position put most of a finished survey in one band and
@@ -458,7 +458,7 @@ program define surveymap, rclass
             local pparm = `plastnum'
             local gr1 "cut"
             local gp1 = `plastnum'
-            local pstop_`pvname' = 1
+            local pstop_`: list posof "`pvname'" in vlist' = 1
         }
         local gp1 `"`pparm'"'
         local ++ngdecl
@@ -488,9 +488,18 @@ program define surveymap, rclass
         if `"`gr`i''"' == "" continue
         local g `"`gv`i''"'
         local lblname "_smband`i'"
-        frame _smwork {
+        frame `smwork' {
             tempvar bd
             capture label drop `lblname'
+            * a code named in nonresponse() is not a value of the item, so it
+            * goes in no band; the derived profile() variable has no codes
+            if "`g'" != "`pvname'" {
+                foreach c of local nrcodes {
+                    quietly replace `g' = .z if `g' == `c'
+                }
+            }
+            quietly count if `g' != int(`g') & !missing(`g')
+            local whole = (r(N) == 0)
             if `"`gr`i''"' == "cut" {
                 quietly gen byte `bd' = .
                 local br `"`gp`i''"'
@@ -498,25 +507,25 @@ program define surveymap, rclass
                 local b1 : word 1 of `br'
                 quietly replace `bd' = 1 if `g' < `b1' & !missing(`g')
                 local b1lab "under `b1'"
-                if "`pcount_`g''" == "1" {
+                if "`pcount_`: list posof "`g'" in vlist''" == "1" {
                     local b1lab = cond(`b1' == 1, "none", "fewer than `b1'")
                 }
-                if "`pshare_`g''" == "1" {
+                if "`pshare_`: list posof "`g'" in vlist''" == "1" {
                     * the default share split sits just above zero, so the
                     * two lanes are "did this at all" and "did not"
                     local b1lab = cond(`b1' <= 0.001, "none", ///
                         "under " + string(`b1', "%9.0g") + "%")
                 }
-                if "`pstop_`g''" == "1" local b1lab "stopped before the end"
+                if "`pstop_`: list posof "`g'" in vlist''" == "1" local b1lab "stopped before the end"
                 label define `lblname' 1 `"`b1lab'"', modify
                 forvalues j = 2/`nb' {
                     local lo : word `=`j'-1' of `br'
                     local hi : word `j' of `br'
                     quietly replace `bd' = `j' if `g' >= `lo' & `g' < `hi'
                     local top = `hi' - 1
-                    local isint = (`hi' == int(`hi') & `lo' == int(`lo'))
+                    local isint = (`whole' & `hi' == int(`hi') & `lo' == int(`lo'))
                     local txt = cond(`isint', "`lo' to `top'", "`lo' to under `hi'")
-                    if "`pshare_`g''" == "1" {
+                    if "`pshare_`: list posof "`g'" in vlist''" == "1" {
                         local txt = string(`lo', "%9.0g") + " to under " + ///
                             string(`hi', "%9.0g") + "%"
                     }
@@ -525,14 +534,14 @@ program define surveymap, rclass
                 local bk : word `nb' of `br'
                 quietly replace `bd' = `=`nb'+1' if `g' >= `bk' & !missing(`g')
                 local bklab "`bk' and over"
-                if "`pshare_`g''" == "1" {
+                if "`pshare_`: list posof "`g'" in vlist''" == "1" {
                     local bklab = cond(`bk' <= 0.001, "at least one", ///
                         string(`bk', "%9.0g") + "% and over")
                 }
-                if "`pstop_`g''" == "1" local bklab "reached the last item"
+                if "`pstop_`: list posof "`g'" in vlist''" == "1" local bklab "reached the last item"
                 label define `lblname' `=`nb'+1' `"`bklab'"', modify
                 local bandnote `"`bandnote'`=cond(`"`bandnote'"' == "", "", "; ")'`g' banded at `br'"'
-                if "`pshare_`g''" == "1" & `nb' == 1 & `bk' <= 0.001 {
+                if "`pshare_`: list posof "`g'" in vlist''" == "1" & `nb' == 1 & `bk' <= 0.001 {
                     local bandnote `"`bandnote'`=cond(`"`bandnote'"' == "", "", "")' (split at zero only)"'
                 }
             }
@@ -546,10 +555,14 @@ program define surveymap, rclass
                     if r(N) > 0 {
                         local lo = r(min)
                         local hi = r(max)
+                        if !`whole' {
+                            local lo = strtrim(string(`lo', "%9.0g"))
+                            local hi = strtrim(string(`hi', "%9.0g"))
+                        }
                         * a count can pile up on one value, and "12 to 12" is
                         * a band label that makes a reader look twice
                         local qlab = cond(`lo' == `hi', "`lo'", "`lo' to `hi'")
-                        if "`pshare_`g''" == "1" {
+                        if "`pshare_`: list posof "`g'" in vlist''" == "1" {
                             local qlab = string(`lo', "%9.1f") + " to " + ///
                                 string(`hi', "%9.1f") + "%"
                             if `lo' == `hi' local qlab = string(`lo', "%9.1f") + "%"
@@ -561,20 +574,24 @@ program define surveymap, rclass
                 local bandnote `"`bandnote'`=cond(`"`bandnote'"' == "", "", "; ")'`g' cut into `nq' equal-sized bands"'
             }
             * the banded values stand in for the item inside this copy only
+            * a declined answer keeps its own code; only the values are banded
+            quietly replace `bd' = `g' if missing(`g')
             quietly replace `g' = `bd'
             label values `g' `lblname'
         }
+        * from here on the item holds band numbers, never coded nonresponse
+        local isband_`: list posof "`g'" in vlist' = 1
         * the keep list, if any, refers to band numbers
-        local str_`g' = 0
+        local str_`: list posof "`g'" in vlist' = 0
     }
 
     * ---- per item: answered / nonresponse / system missing ---------------
     local pos = 0
     foreach v of local vlist {
         local ++pos
-        local p_`v' = `pos'
+        local p_`: list posof "`v'" in vlist' = `pos'
         local item`pos' `"`v'"'
-        frame _smwork {
+        frame `smwork' {
             local isstr = 0
             capture confirm numeric variable `v'
             if _rc local isstr = 1
@@ -591,8 +608,10 @@ program define surveymap, rclass
             }
             else {
                 local nrexp "0"
-                foreach c of local nrcodes {
-                    local nrexp `"`nrexp' | `v' == `c'"'
+                if "`isband_`pos''" != "1" {
+                    foreach c of local nrcodes {
+                        local nrexp `"`nrexp' | `v' == `c'"'
+                    }
                 }
                 quietly count if !missing(`v') & !(`nrexp')
                 local ans = r(N)
@@ -604,14 +623,17 @@ program define surveymap, rclass
                 local wans "`s(o)'"
             }
         }
-        local a_`v' = `ans'
-        local wa_`v' "`wans'"
-        local r_`v' = `nr'
-        local s_`v' = `sys'
-        local t_`v' `"`ty'"'
-        local str_`v' = `isstr'
-        frame _smwork: local lab_`v' : variable label `v'
-        if `"`lab_`v''"' == "" local lab_`v' `"`v'"'
+        local a_`: list posof "`v'" in vlist' = `ans'
+        local wa_`: list posof "`v'" in vlist' "`wans'"
+        local r_`: list posof "`v'" in vlist' = `nr'
+        local s_`: list posof "`v'" in vlist' = `sys'
+        local t_`: list posof "`v'" in vlist' `"`ty'"'
+        local str_`: list posof "`v'" in vlist' = `isstr'
+        frame `smwork': local vlb : variable label `v'
+        * a backtick or a dollar sign in a label would be read as a macro
+        mata: st_local("vlb", subinstr(subinstr(st_local("vlb"), char(96), char(39)), char(36), char(7)))
+        local lab_`: list posof "`v'" in vlist' `"`vlb'"'
+        if `"`lab_`: list posof "`v'" in vlist''"' == "" local lab_`: list posof "`v'" in vlist' `"`v'"'
     }
 
     * ---- conservation --------------------------------------------------
@@ -622,12 +644,32 @@ program define surveymap, rclass
     local nbal = 0
     local balbad ""
     foreach v of local vlist {
-        local vsum = `a_`v'' + `r_`v'' + `s_`v''
+        local vsum = `a_`: list posof "`v'" in vlist'' + `r_`: list posof "`v'" in vlist'' + `s_`: list posof "`v'" in vlist''
         if `vsum' != `N' {
             local ++nbal
             if `nbal' <= 3 {
                 local balbad `"`balbad'`=cond(`"`balbad'"' == "", "", "; ")'`v' `vsum' vs `N'"'
             }
+        }
+    }
+
+    * A value such as .1 stored as float is not the .1 a macro holds, so an
+    * item with fractional codes is held as double at its displayed value in
+    * the working copy; every lane comparison then finds its respondents.
+    frame `smwork' {
+        foreach v of local vlist {
+            local ty : type `v'
+            if !inlist("`ty'", "float", "double") continue
+            quietly count if `v' != int(`v') & !missing(`v')
+            if r(N) == 0 continue
+            tempvar dv
+            quietly gen double `dv' = `v'
+            quietly replace `dv' = real(strofreal(`v', "%16.0g")) if !missing(`v')
+            quietly replace `dv' = real(strofreal(`v', "%9.0g")) ///
+                if !missing(`v') & float(real(strofreal(`v', "%9.0g"))) == `v'
+            quietly recast double `v'
+            quietly replace `v' = `dv'
+            quietly drop `dv'
         }
     }
 
@@ -638,8 +680,8 @@ program define surveymap, rclass
     if "`noautodetect'" == "" {
         local cap3 = `maxcats' * 3
         foreach v of local vlist {
-            if `str_`v'' continue
-            frame _smwork {
+            if `str_`: list posof "`v'" in vlist'' continue
+            frame `smwork' {
                 quietly levelsof `v' if !missing(`v'), local(lv)
             }
             local nlv : word count `lv'
@@ -652,7 +694,7 @@ program define surveymap, rclass
     * named rather than found
     foreach g of local declared {
         local hit : list g in cands
-        if !`hit' & !`str_`g'' local cands `"`cands' `g'"'
+        if !`hit' & !`str_`: list posof "`g'" in vlist'' local cands `"`cands' `g'"'
     }
     local cands = strtrim(`"`cands'"')
 
@@ -660,29 +702,29 @@ program define surveymap, rclass
     * category v of gate g routes around item i when the lane answers at most
     * dlow% while the rest of g's answered categories answer at least dhigh%
     foreach v of local vlist {
-        local gb_`v' ""
-        local reach_`v' ""
+        local gb_`: list posof "`v'" in vlist' ""
+        local reach_`: list posof "`v'" in vlist' ""
     }
     foreach g of local cands {
-        local routed_`g' = 0
-        frame _smwork {
-            quietly levelsof `g' if !missing(`g'), local(gvals_`g')
+        local routed_`: list posof "`g'" in vlist' = 0
+        frame `smwork' {
+            quietly levelsof `g' if !missing(`g'), local(gvals_`: list posof "`g'" in vlist')
         }
         foreach v of local vlist {
-            if `p_`v'' <= `p_`g'' continue
+            if `p_`: list posof "`v'" in vlist'' <= `p_`: list posof "`g'" in vlist'' continue
             if "`v'" == "`g'" continue
             local hits ""
-            foreach c of local gvals_`g' {
-                frame _smwork {
+            foreach c of local gvals_`: list posof "`g'" in vlist' {
+                frame `smwork' {
                     quietly count if `g' == `c'
                     local nlane = r(N)
                     if `nlane' == 0 continue
-                    if `str_`v'' quietly count if `g' == `c' & trim(`v') != ""
+                    if `str_`: list posof "`v'" in vlist'' quietly count if `g' == `c' & trim(`v') != ""
                     else quietly count if `g' == `c' & !missing(`v')
                     local ain = r(N)
                     quietly count if `g' != `c' & !missing(`g')
                     local nout = r(N)
-                    if `str_`v'' quietly count if `g' != `c' & !missing(`g') & trim(`v') != ""
+                    if `str_`: list posof "`v'" in vlist'' quietly count if `g' != `c' & !missing(`g') & trim(`v') != ""
                     else quietly count if `g' != `c' & !missing(`g') & !missing(`v')
                     local aout = r(N)
                 }
@@ -691,14 +733,14 @@ program define surveymap, rclass
                 local rout = 100 * `aout' / `nout'
                 if `rin' <= `dlow' & `rout' >= `dhigh' {
                     local hits `"`hits' `c'"'
-                    local routed_`g' = `routed_`g'' + `nlane'
+                    local routed_`: list posof "`g'" in vlist' = `routed_`: list posof "`g'" in vlist'' + `nlane'
                 }
             }
             if `"`hits'"' != "" {
                 local hits = strtrim(`"`hits'"')
                 local one `"`g'==`hits'"'
-                local gb_`v' `"`gb_`v''`=cond(`"`gb_`v''"' == "", "", "; ")'`one'"'
-                local reach_`g' = `p_`v''
+                local gb_`: list posof "`v'" in vlist' `"`gb_`: list posof "`v'" in vlist''`=cond(`"`gb_`: list posof "`v'" in vlist''"' == "", "", "; ")'`one'"'
+                local reach_`: list posof "`g'" in vlist' = `p_`: list posof "`v'" in vlist''
             }
         }
     }
@@ -719,21 +761,21 @@ program define surveymap, rclass
         local n1 = 0
         local n2 = 0
         foreach g of local cands {
-            if `routed_`g'' > `n1' {
+            if `routed_`: list posof "`g'" in vlist'' > `n1' {
                 local best2 `"`best1'"'
                 local n2 = `n1'
                 local best1 `"`g'"'
-                local n1 = `routed_`g''
+                local n1 = `routed_`: list posof "`g'" in vlist''
             }
-            else if `routed_`g'' > `n2' {
+            else if `routed_`: list posof "`g'" in vlist'' > `n2' {
                 local best2 `"`g'"'
-                local n2 = `routed_`g''
+                local n2 = `routed_`: list posof "`g'" in vlist''
             }
         }
         * keep them in questionnaire order
         foreach v of local vlist {
             if "`v'" == "`best1'" | "`v'" == "`best2'" {
-                if `routed_`v'' > 0 local drawn `"`drawn' `v'"'
+                if `routed_`: list posof "`v'" in vlist'' > 0 local drawn `"`drawn' `v'"'
             }
         }
         local drawn = strtrim(`"`drawn'"')
@@ -761,12 +803,12 @@ program define surveymap, rclass
     local drawn = strtrim(`"`ordered'"')
 
     foreach v of local vlist {
-        local owner_`v' ""
-        local opos_`v' = 0
+        local owner_`: list posof "`v'" in vlist' ""
+        local opos_`: list posof "`v'" in vlist' = 0
     }
     foreach v of local vlist {
-        if `"`gb_`v''"' == "" continue
-        local rest `"`gb_`v''"'
+        if `"`gb_`: list posof "`v'" in vlist''"' == "" continue
+        local rest `"`gb_`: list posof "`v'" in vlist''"'
         while `"`rest'"' != "" {
             local q = strpos(`"`rest'"', "; ")
             if `q' {
@@ -781,9 +823,9 @@ program define surveymap, rclass
             if !`e' continue
             local gname = strtrim(substr(`"`one'"', 1, `e' - 1))
             local hit : list gname in drawn
-            if `hit' & `p_`gname'' > `opos_`v'' {
-                local owner_`v' `"`gname'"'
-                local opos_`v' = `p_`gname''
+            if `hit' & `p_`: list posof "`gname'" in vlist'' > `opos_`: list posof "`v'" in vlist'' {
+                local owner_`: list posof "`v'" in vlist' `"`gname'"'
+                local opos_`: list posof "`v'" in vlist' = `p_`: list posof "`gname'" in vlist''
             }
         }
     }
@@ -793,7 +835,7 @@ program define surveymap, rclass
         local gname`gi' `"`g'"'
         local seg`gi' ""
         foreach v of local vlist {
-            if `"`owner_`v''"' == "`g'" local seg`gi' `"`seg`gi'' `v'"'
+            if `"`owner_`: list posof "`v'" in vlist''"' == "`g'" local seg`gi' `"`seg`gi'' `v'"'
         }
         local seg`gi' = strtrim(`"`seg`gi''"')
     }
@@ -805,16 +847,16 @@ program define surveymap, rclass
         local nxt = `K'
         local seen = 0
         foreach h of local drawn {
-            if `p_`h'' > `p_`g'' & !`seen' {
-                local nxt = `p_`h'' - 1
+            if `p_`: list posof "`h'" in vlist'' > `p_`: list posof "`g'" in vlist'' & !`seen' {
+                local nxt = `p_`: list posof "`h'" in vlist'' - 1
                 local seen = 1
             }
         }
-        forvalues p = `=`p_`g'' + 1'/`nxt' {
+        forvalues p = `=`p_`: list posof "`g'" in vlist'' + 1'/`nxt' {
             local it `"`item`p''"'
             if `"`it'"' == "" continue
             if "`it'" == "`g'" continue
-            if `"`owner_`it''"' != "" continue
+            if `"`owner_`: list posof "`it'" in vlist''"' != "" continue
             local seg`gi' `"`seg`gi'' `it'"'
         }
         local seg`gi' = strtrim(`"`seg`gi''"')
@@ -860,33 +902,33 @@ program define surveymap, rclass
     * item rows
     foreach v of local vlist {
         local ++seq
-        local pct = string(100 * `a_`v'' / `N', "%9.1f")
+        local pct = string(100 * `a_`: list posof "`v'" in vlist'' / `N', "%9.1f")
         local isg = 0
         local hit : list v in drawn
         if `hit' local isg = 1
-        local st = cond(`"`gb_`v''"' == "", "open", "gated")
+        local st = cond(`"`gb_`: list posof "`v'" in vlist''"' == "", "open", "gated")
         local sev "note"
         local fl "."
-        if `a_`v'' == 0 {
+        if `a_`: list posof "`v'" in vlist'' == 0 {
             local sev "warn"
             local fl "!! nobody answered this item"
         }
-        else if `s_`v'' == `N' {
+        else if `s_`: list posof "`v'" in vlist'' == `N' {
             local sev "warn"
             local fl "!! nobody was shown this item"
         }
         if "`v'" == "`pvname'" {
             local fl `"derived: `pvlab', counted over the items each respondent was asked"'
         }
-        local gbv = cond(`"`gb_`v''"' == "", ".", `"`gb_`v''"')
+        local gbv = cond(`"`gb_`: list posof "`v'" in vlist''"' == "", ".", `"`gb_`: list posof "`v'" in vlist''"')
         local pctw "."
         if "`wvar'" != "" & "`WTOT'" != "." & "`WTOT'" != "0" {
-            local pctw = string(100 * real("`wa_`v''") / real("`WTOT'"), "%9.1f")
+            local pctw = string(100 * real("`wa_`: list posof "`v'" in vlist''") / real("`WTOT'"), "%9.1f")
         }
-        _sm_wrow `JH' `seq' item `"`v'"' `p_`v'' `"`lab_`v''"' "." "."     ///
-            `N' `a_`v'' `r_`v'' `s_`v'' `"`pct'"' "." `"`st'"' `isg'      ///
-            `"`gbv'"' "." `"`t_`v''"' `"`sev'"' `"`fl'"'                    ///
-            `"`WTOT'"' `"`wa_`v''"' `"`pctw'"'
+        _sm_wrow `JH' `seq' item `"`v'"' `p_`: list posof "`v'" in vlist'' `"`lab_`: list posof "`v'" in vlist''"' "." "."     ///
+            `N' `a_`: list posof "`v'" in vlist'' `r_`: list posof "`v'" in vlist'' `s_`: list posof "`v'" in vlist'' `"`pct'"' "." `"`st'"' `isg'      ///
+            `"`gbv'"' "." `"`t_`: list posof "`v'" in vlist''"' `"`sev'"' `"`fl'"'                    ///
+            `"`WTOT'"' `"`wa_`: list posof "`v'" in vlist''"' `"`pctw'"'
     }
 
     * response rows: each item's answer distribution, for the path view.
@@ -898,14 +940,22 @@ program define surveymap, rclass
     * skipped with a note, because it needs banding, not a longer list.
     if `responses' > 0 {
         foreach v of local vlist {
-            if `str_`v'' continue
-            local shown = `a_`v'' + `r_`v''
+            if `str_`: list posof "`v'" in vlist'' continue
+            local shown = `a_`: list posof "`v'" in vlist'' + `r_`: list posof "`v'" in vlist''
             if `shown' == 0 continue
+            * a nonresponse code is counted as declined, so it is not an answer
+            local nrexp "0"
+            if "`isband_`: list posof "`v'" in vlist''" != "1" {
+                foreach c of local nrcodes {
+                    local nrexp `"`nrexp' | `v' == `c'"'
+                }
+            }
+            if `a_`: list posof "`v'" in vlist'' == 0 continue
             tempname RF RR
-            capture frame _smwork: tab `v' if !missing(`v'), matcell(`RF') matrow(`RR')
+            capture frame `smwork': tab `v' if !missing(`v') & !(`nrexp'), matcell(`RF') matrow(`RR')
             if _rc | r(r) > 30 {
                 local ++seq
-                _sm_wrow `JH' `seq' note `"`v'"' `p_`v'' "." "." `"`v'"' "."  ///
+                _sm_wrow `JH' `seq' note `"`v'"' `p_`: list posof "`v'" in vlist'' "." "." `"`v'"' "."  ///
                     "." "." "." "." "." "." "." "." "." "." note              ///
                     `"responses: `v' has more than 30 distinct answers; band it with branch(`v' = cut(...)) or leave it to the count line"'
                 continue
@@ -923,7 +973,7 @@ program define surveymap, rclass
                     }
                 }
             }
-            frame _smwork: local rvl : value label `v'
+            frame `smwork': local rvl : value label `v'
             forvalues i = 1/`nr' {
                 * value comparisons and text go through the matrix element,
                 * never a macro copy: a macro keeps 16 digits and a float
@@ -933,18 +983,19 @@ program define surveymap, rclass
                 if `"`rvl'"' != "" & `RR'[`i', 1] == int(`RR'[`i', 1]) ///
                     & abs(`RR'[`i', 1]) < 2147483620 {
                     local iv = int(`RR'[`i', 1])
-                    frame _smwork: capture local dec : label `rvl' `iv', strict
+                    frame `smwork': capture local dec : label `rvl' `iv', strict
                 }
+                mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
                 if `"`dec'"' == "" local dec "`vtxt'"
                 local pooled "."
                 if `rk`i'' > `responses' local pooled "1"
                 local pct = string(100 * `rn`i'' / `shown', "%9.1f")
-                frame _smwork {
+                frame `smwork' {
                     _sm_wsum "`wvar'" `"`v' == `RR'[`i', 1]"'
                     local wrn "`s(o)'"
                 }
                 local ++seq
-                _sm_wrow `JH' `seq' resp `"`v'"' `p_`v'' `"`dec'"'          ///
+                _sm_wrow `JH' `seq' resp `"`v'"' `p_`: list posof "`v'" in vlist'' `"`dec'"'          ///
                     `"`vtxt'"' `"`v'"' `rn`i'' "." "." "." `"`pct'"' "."   ///
                     "." "." "." `"`pooled'"' "." note "." `"`wrn'"' "." "."
             }
@@ -958,7 +1009,7 @@ program define surveymap, rclass
         forvalues i = 1/`ngdecl' {
             if "`gv`i''" == "`g'" local keep `"`gk`i''"'
         }
-        local cats `"`gvals_`g''"'
+        local cats `"`gvals_`: list posof "`g'" in vlist''"'
         * a hard cap so a mis-declared gate cannot write thousands of rows
         local ncats : word count `cats'
         local capped = 0
@@ -985,10 +1036,10 @@ program define surveymap, rclass
         * reader can fold them; the journal keeps every category
         local allrows `"`cats'"'
 
-        frame _smwork: local vlbl : value label `g'
+        frame `smwork': local vlbl : value label `g'
         foreach c of local allrows {
             local dec ""
-            frame _smwork {
+            frame `smwork' {
                 quietly count if `g' == `c'
                 local nc = r(N)
                 _sm_wsum "`wvar'" "`g' == `c'"
@@ -997,6 +1048,7 @@ program define surveymap, rclass
                 * labels can only be read where the banding happened
                 if `"`vlbl'"' != "" local dec : label `vlbl' `c', strict
             }
+            mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
             local ctext "`c'"
             if `"`dec'"' != "" & `"`dec'"' != "`c'" local ctext `"`dec'"'
             local ++seq
@@ -1004,12 +1056,12 @@ program define surveymap, rclass
             local hit : list c in lanevals
             if !`hit' local pooled "1"
             local pct = string(100 * `nc' / `N', "%9.1f")
-            _sm_wrow `JH' `seq' cat `"`g'"' `p_`g'' `"`ctext'"' `"`c'"'    ///
+            _sm_wrow `JH' `seq' cat `"`g'"' `p_`: list posof "`g'" in vlist'' `"`ctext'"' `"`c'"'    ///
                 `"`g'"' `nc' "." "." "." `"`pct'"' "." "." "." "."         ///
                 `"`pooled'"' "." note "." `"`wnc'"' "." "."
         }
         * one row for the respondents who left the gate blank
-        frame _smwork {
+        frame `smwork' {
             quietly count if missing(`g')
             local nblank = r(N)
             _sm_wsum "`wvar'" "missing(`g')"
@@ -1018,13 +1070,13 @@ program define surveymap, rclass
         if `nblank' > 0 {
             local ++seq
             local pct = string(100 * `nblank' / `N', "%9.1f")
-            _sm_wrow `JH' `seq' cat `"`g'"' `p_`g'' "no answer" "noanswer" ///
+            _sm_wrow `JH' `seq' cat `"`g'"' `p_`: list posof "`g'" in vlist'' "no answer" "noanswer" ///
                 `"`g'"' `nblank' "." "." "." `"`pct'"' "." "." "." "."     ///
                 "." "." note "." `"`wnblank'"' "." "."
         }
         if `capped' {
             local ++seq
-            _sm_wrow `JH' `seq' note `"`g'"' `p_`g'' "." "." `"`g'"' "."  ///
+            _sm_wrow `JH' `seq' note `"`g'"' `p_`: list posof "`g'" in vlist'' "." "." `"`g'"' "."  ///
                 "." "." "." "." "." "." "." "." "." "." warn               ///
                 `"!! `g' has `ncats' categories; the 30 first are mapped"'
         }
@@ -1042,9 +1094,9 @@ program define surveymap, rclass
             if "`h'" == "`g'" local gidx = `gj'
         }
         foreach it of local seg`gidx' {
-            local p = `p_`it''
+            local p = `p_`: list posof "`it'" in vlist''
             foreach c of local segl {
-                frame _smwork {
+                frame `smwork' {
                     if "`c'" == "noanswer" local cond "missing(`g')"
                     else local cond "`g' == `c'"
                     quietly count if `cond'
@@ -1053,12 +1105,12 @@ program define surveymap, rclass
                     _sm_wsum "`wvar'" "`cond'"
                     local wlane "`s(o)'"
                     local nrexp "0"
-                    if !`str_`it'' {
+                    if !`str_`p'' & "`isband_`p''" != "1" {
                         foreach z of local nrcodes {
                             local nrexp `"`nrexp' | `it' == `z'"'
                         }
                     }
-                    if `str_`it'' {
+                    if `str_`: list posof "`it'" in vlist'' {
                         quietly count if `cond' & trim(`it') != ""
                         local ain = r(N)
                         local nrin = 0
@@ -1093,7 +1145,7 @@ program define surveymap, rclass
         }
     }
     file close `JH'
-    frame drop _smwork
+    frame drop `smwork'
 
     * remembered as an absolute path, so a cd cannot point it elsewhere
     _sm_isabs `"`out'"'
@@ -1175,11 +1227,16 @@ program define _sm_wrow
         local `f' = strtrim(`"``f''"')
         if `"``f''"' == "" local `f' "."
     }
+    * a dollar sign in a label travels as char(7) and is put back here, so
+    * the text after it is never read as the name of a global
+    foreach f in vallabel gated_by {
+        local `f' = subinstr(`"``f''"', char(7), char(36), .)
+    }
     file write `JH' `"`seq'"' _tab `"`class'"' _tab `"`var'"' _tab        ///
-        `"`position'"' _tab `"`vallabel'"' _tab `"`value'"' _tab           ///
+        `"`position'"' _tab `"`macval(vallabel)'"' _tab `"`value'"' _tab           ///
         `"`gatevar'"' _tab `"`n_asked'"' _tab `"`n_answered'"' _tab        ///
         `"`n_nonresp'"' _tab `"`n_sysmiss'"' _tab `"`pct_answered'"' _tab  ///
-        `"`rate'"' _tab `"`status'"' _tab `"`gate'"' _tab `"`gated_by'"'   ///
+        `"`rate'"' _tab `"`status'"' _tab `"`gate'"' _tab `"`macval(gated_by)'"'   ///
         _tab `"`pooled'"' _tab `"`type'"' _tab `"`severity'"' _tab         ///
         `"`flags'"' _tab `"`w_asked'"' _tab `"`w_answered'"' _tab           ///
         `"`pct_answered_w'"' _n
@@ -1210,11 +1267,10 @@ program define _sm_verify, rclass
         exit 601
     }
 
-    capture frame drop _smvj
-    capture frame drop _smvd
-    frame create _smvj
+    tempname smvj smvd
+    frame create `smvj'
     local lastseq = 0
-    frame _smvj {
+    frame `smvj' {
         quietly import delimited using `"`using'"', delimiter(tab)        ///
             varnames(1) stringcols(_all) encoding("utf-8") bindquote(nobind) clear
         * the journal is append-only, so a verdict row continues the numbering
@@ -1224,9 +1280,9 @@ program define _sm_verify, rclass
         quietly drop _sq
         quietly keep if class == "item"
     }
-    frame create _smvd
+    frame create `smvd'
     local bad = 0
-    frame _smvd {
+    frame `smvd' {
         * bindquote(strict): a quoted note may hold a line break, and the
         * default reading would split that row in two
         quietly import delimited using `"`declared'"', varnames(1) encoding("utf-8")        ///
@@ -1237,8 +1293,8 @@ program define _sm_verify, rclass
         }
     }
     if `bad' {
-        frame drop _smvj
-        frame drop _smvd
+        frame drop `smvj'
+        frame drop `smvd'
         di as err `"surveymap verify: `declared' needs varname and expected_n columns"'
         di as err "    a study column is used when present and ignored when absent"
         exit 459
@@ -1255,7 +1311,7 @@ program define _sm_verify, rclass
     di as txt "{hline 78}"
     * the frames are dropped whatever happens in the loop
     capture noisily {
-    frame _smvd {
+    frame `smvd' {
         local ND = _N
         forvalues i = 1/`ND' {
             * read through Mata, so a stray quote in the table cannot break
@@ -1268,7 +1324,7 @@ program define _sm_verify, rclass
             local ++nchk
             local got ""
             local gb ""
-            frame _smvj {
+            frame `smvj' {
                 quietly count if var == "`vn'"
                 if r(N) > 0 {
                     quietly levelsof n_answered if var == "`vn'", local(g) clean
@@ -1279,34 +1335,34 @@ program define _sm_verify, rclass
             }
             if "`got'" == "" {
                 local ++nabs
-                di as txt "  " %-16s "`vn'" _col(20) %8s "`ex'" _col(34) ///
+                di as txt "  " %-16s abbrev("`vn'", 16) _col(20) %8s "`ex'" _col(34) ///
                     %8s "-" _col(46) as err "not in the journal"
                 local vabs `"`vabs' `vn'"'
                 continue
             }
             if real("`got'") == real("`ex'") {
                 local ++nmat
-                di as txt "  " %-16s "`vn'" _col(20) %8s "`ex'" _col(34) ///
+                di as txt "  " %-16s abbrev("`vn'", 16) _col(20) %8s "`ex'" _col(34) ///
                     %8s "`got'" _col(46) as txt "match"
             }
             else {
                 local ++nmis
-                di as txt "  " %-16s "`vn'" _col(20) %8s "`ex'" _col(34) ///
+                di as txt "  " %-16s abbrev("`vn'", 16) _col(20) %8s "`ex'" _col(34) ///
                     %8s "`got'" _col(46) as err "MISMATCH"
                 if "`gb'" == "." | "`gb'" == "" {
                     di as err "        the data shows no routing on this item"
                 }
                 else di as txt "        the data shows: `gb'"
                 local vmis `"`vmis' `vn'"'
-                local mex_`vn' `"`ex'"'
-                local mgt_`vn' `"`got'"'
+                local mex_`nmis' `"`ex'"'
+                local mgt_`nmis' `"`got'"'
             }
         }
     }
     }
     local vrc = _rc
-    capture frame drop _smvj
-    capture frame drop _smvd
+    capture frame drop `smvj'
+    capture frame drop `smvd'
     if `vrc' exit `vrc'
 
     * write the verdict back, as note rows: the schema is append-only and
@@ -1315,11 +1371,13 @@ program define _sm_verify, rclass
         tempname VH
         quietly file open `VH' using `"`using'"', write text append
         local sq = `lastseq'
+        local im = 0
         foreach vn of local vmis {
             local ++sq
+            local ++im
             _sm_wrow `VH' `sq' note `"`vn'"' "." "." "." "." "." "." "." ///
                 "." "." "." "." "." "." "." "." warn                     ///
-                `"verify=mismatch; declared `mex_`vn'' answered, the data shows `mgt_`vn''"' ///
+                `"verify=mismatch; declared `mex_`im'' answered, the data shows `mgt_`im''"' ///
                 "." "." "."
         }
         foreach vn of local vabs {
@@ -1355,17 +1413,17 @@ end
 program define _sm_receipt
     version 16
     syntax using/
-    capture frame drop _smrc
-    frame create _smrc
+    tempname smrc
+    frame create `smrc'
     local notv2 = 0
-    frame _smrc {
+    frame `smrc' {
         quietly import delimited using `"`using'"', delimiter(tab)        ///
             varnames(1) stringcols(_all) bindquote(nobind) encoding("utf-8") clear
         capture confirm variable gated_by
         if _rc local notv2 = 1
     }
     if `notv2' {
-        frame drop _smrc
+        frame drop `smrc'
         di as err `"surveymap: `using' is not a surveymap journal"'
         di as err `"          rebuild it with: surveymap, out(`using')"'
         exit 459
@@ -1374,7 +1432,7 @@ program define _sm_receipt
     local jname = substr(`"`using'"', ///
         max(strrpos(`"`using'"', "/"), strrpos(`"`using'"', char(92))) + 1, .)
 
-    frame _smrc {
+    frame `smrc' {
         quietly levelsof n_asked if class == "survey", local(NN) clean
         quietly levelsof flags   if class == "survey", local(sf) clean
         quietly count if class == "item"
@@ -1428,7 +1486,7 @@ program define _sm_receipt
     }
     di as txt "{hline `ls'}"
 
-    frame _smrc {
+    frame `smrc' {
         forvalues i = 1/`=_N' {
             if class[`i'] != "item" continue
             local vn  = var[`i']
@@ -1475,7 +1533,7 @@ program define _sm_receipt
     di as txt "not shown = system missing, which is what skip logic produces."
     * the audit, so a reader checks the arithmetic instead of trusting it
     local sfl ""
-    capture frame _smrc: local sfl = flags[1]
+    capture frame `smrc': local sfl = flags[1]
     if strpos(`"`sfl'"', "!! balance failed") {
         local bpos = strpos(`"`sfl'"', "!! balance failed")
         local btxt = substr(`"`sfl'"', `bpos', .)
@@ -1504,7 +1562,7 @@ program define _sm_receipt
         di as txt `"No branching drawn.  Name a gate with branch(), for example "' ///
             "branch(party)."
     }
-    frame drop _smrc
+    frame drop `smrc'
 end
 
 
@@ -1535,6 +1593,8 @@ program define _sm_demo
     capture mkdir `"`d'"'
 
     preserve
+    * the demo draws random numbers; the session's own sequence is put back
+    local rngst `"`c(rngstate)'"'
     quietly {
         clear
         set seed 20260823
@@ -1599,6 +1659,7 @@ program define _sm_demo
         compress
         label data "surveymap demo survey"
         save `"`d'/demo_survey.dta"', replace
+        set rngstate `rngst'
     }
 
     di as txt ""

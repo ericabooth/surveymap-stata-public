@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_renderhtml -- render a surveymap journal (TSV, 20 columns) as HTML
 *! with one inline SVG flow map.
 *!
@@ -179,7 +179,9 @@ program define _sm_renderhtml
             quietly levelsof flags if class == "note" & var == "`vv'" & ///
                 strpos(flags, "verify=") == 1, local(vf) clean
         }
-        local vd_`vv' `"`vf'"'
+        forvalues p = 1/`K' {
+            if `"`v_`p''"' == `"`vv'"' local vd_`p' `"`vf'"'
+        }
     }
     * ---- response rows, when the scan was run with responses(k) --------
     * Per item: the unpooled answers sorted largest first, one pooled
@@ -394,7 +396,7 @@ program define _sm_renderhtml
             local xtra_`p' = `rsN_`p'' + (`rso_`p'' > 0)
             if `rr' < . & `rr' > 0 local xtra_`p' = `xtra_`p'' + 1
         }
-        if `"`vd_`v_`p'''"' != "" local xtra_`p' = `xtra_`p'' + 1
+        if `"`vd_`p''"' != "" local xtra_`p' = `xtra_`p'' + 1
         local maxnl = max(`maxnl', 2 + `nlab_`p'' + `flag_`p'' + `xtra_`p'')
     }
     local SH = 14 * `maxnl' + 12
@@ -532,13 +534,13 @@ program define _sm_renderhtml
                     _srh_wtip `B' in lane `caf' `=char(3)' answered `cnf' (`crt'%)
                     _srh_wtip `B' status: `st'
                     if `"`st'"' == "skipped" _srh_wtip `B' routed around by skip logic
-                    if `"`vd_`v_`q'''"' != "" _srh_wtip `B' !? `vd_`v_`q'''
+                    if `"`vd_`q''"' != "" _srh_wtip `B' !? `vd_`q''
                     file write `B' `"</title>"' _n
                     _srh_mell `HBUD' `"`v_`q''"'
                     local wname `"`s(o)'"'
                     * the item, not the lane, is what verify() disagreed about,
                     * so every lane that draws this item carries the mark
-                    if `"`vd_`v_`q'''"' != "" local wname `"`wname' !?"'
+                    if `"`vd_`q''"' != "" local wname `"`wname' !?"'
                     * the wording is drawn IN the cell, not only in the
                     * hover: a reader should never have to look up what D8 is
                     _srh_mell `HBUD' `"`lb_`q''"'
@@ -599,7 +601,7 @@ program define _sm_renderhtml
         if `"`ty_`p''"' != "." _srh_wtip `B' type `ty_`p''
         if "`g_`p''" == "1" _srh_wtip `B' gate: lanes split here
         if `"`gb_`p''"' != "." _srh_wtip `B' routed around for: `gb_`p''
-        if `"`vd_`v_`p'''"' != "" _srh_wtip `B' !? `vd_`v_`p'''
+        if `"`vd_`p''"' != "" _srh_wtip `B' !? `vd_`p''
         if `"`fl_`p''"' != "." & `"`fl_`p''"' != "" {
             local rest `"`fl_`p''"'
             while `"`rest'"' != "" {
@@ -663,7 +665,7 @@ program define _sm_renderhtml
             local ty = `ty' + `LH'
             _srh_wtext `B' `=`xl'+8' `ty' bf `"!! nonresp `s(o)'"'
         }
-        if `"`vd_`v_`p'''"' != "" {
+        if `"`vd_`p''"' != "" {
             local ty = `ty' + `LH'
             _srh_wtext `B' `=`xl'+8' `ty' bf `"!? declared routing disagrees"'
         }
@@ -740,13 +742,13 @@ program define _sm_renderhtml
                     _srh_wtip `B' in lane `caf' `=char(3)' answered `cnf' (`crt'%)
                     _srh_wtip `B' status: `st'
                     if `"`st'"' == "skipped" _srh_wtip `B' routed around by skip logic
-                    if `"`vd_`v_`q'''"' != "" _srh_wtip `B' !? `vd_`v_`q'''
+                    if `"`vd_`q''"' != "" _srh_wtip `B' !? `vd_`q''
                     file write `B' `"</title>"' _n
                     _srh_mell `HBUD' `"`v_`q''"'
                     local wname `"`s(o)'"'
                     * the item, not the lane, is what verify() disagreed about,
                     * so every lane that draws this item carries the mark
-                    if `"`vd_`v_`q'''"' != "" local wname `"`wname' !?"'
+                    if `"`vd_`q''"' != "" local wname `"`wname' !?"'
                     * the wording is drawn IN the cell, not only in the
                     * hover: a reader should never have to look up what D8 is
                     _srh_mell `HBUD' `"`lb_`q''"'
@@ -811,7 +813,7 @@ program define _sm_renderhtml
         if `"`ty_`p''"' != "." _srh_wtip `B' type `ty_`p''
         if "`g_`p''" == "1" _srh_wtip `B' gate: lanes split here
         if `"`gb_`p''"' != "." _srh_wtip `B' routed around for: `gb_`p''
-        if `"`vd_`v_`p'''"' != "" _srh_wtip `B' !? `vd_`v_`p'''
+        if `"`vd_`p''"' != "" _srh_wtip `B' !? `vd_`p''
         if `"`fl_`p''"' != "." & `"`fl_`p''"' != "" {
             local rest `"`fl_`p''"'
             while `"`rest'"' != "" {
@@ -876,7 +878,7 @@ program define _sm_renderhtml
             local ty = `ty' + `LH'
             _srh_wtext `B' `=`x'+8' `ty' bf `"!! nonresp `s(o)'"'
         }
-        if `"`vd_`v_`p'''"' != "" {
+        if `"`vd_`p''"' != "" {
             local ty = `ty' + `LH'
             _srh_wtext `B' `=`x'+8' `ty' bf `"!? declared routing disagrees"'
         }

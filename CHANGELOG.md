@@ -1,5 +1,19 @@
 # surveymap changelog
 
+## 0.8.9 (2026-12-27)
+
+- Item names of up to 32 characters and gates with fractional codes such as .1
+  can be mapped.
+- A banded gate keeps declined answers, including the codes in `nonresponse()`,
+  in the declined count and in the **no answer** lane.
+- `responses()` lists answers only; codes named in `nonresponse()` are in the
+  declined row.
+- The PNG and SVG map mark an item with `!!` by the same rule as the HTML map:
+  declines above 5 percent of the respondents in scope.
+- `export` stores the weighted columns as numbers in `.dta` and `.csv` files.
+- `export` needs `replace` for an existing workbook, and `format()` must agree
+  with the extension in `saving()`.
+
 ## 0.8.8 (2026-12-25)
 
 - `layout(vertical)` also draws the PNG and SVG map from top to bottom, one

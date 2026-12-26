@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_paths -- the response-flow view behind -surveymap paths-.
 *!
 *! The flow map (surveymap scan + draw) follows the ROUTING: who was shown
@@ -97,21 +97,21 @@ program define _sm_paths, rclass
     * ---- work in a frame copy: the data in memory are never touched ------
     tempvar tflag
     quietly gen byte `tflag' = `touse'
-    capture frame drop _smpwork
-    frame put `varlist' `tflag' `wvar', into(_smpwork)
-    frame _smpwork {
+    tempname smpwork
+    frame put `varlist' `tflag' `wvar', into(`smpwork')
+    frame `smpwork' {
         quietly keep if `tflag'
         quietly drop `tflag'
     }
-    frame _smpwork: local N = _N
+    frame `smpwork': local N = _N
     if `N' == 0 {
-        frame drop _smpwork
+        frame drop `smpwork'
         di as err "surveymap paths: no respondents in scope"
         exit 2000
     }
     local WTOT "."
     if "`wvar'" != "" {
-        frame _smpwork {
+        frame `smpwork' {
             _smp_wsum "`wvar'" "1"
             local WTOT "`s(o)'"
         }
@@ -128,20 +128,22 @@ program define _sm_paths, rclass
     foreach v of local varlist {
         local ++t
         local wording : variable label `v'
+        * a backtick or a dollar sign in a label would be read as a macro
+        mata: st_local("wording", subinstr(subinstr(st_local("wording"), char(96), char(39)), char(36), char(7)))
         if `"`wording'"' == "" local wording "`v'"
         local lab_`t' `"`wording'"'
         local v_`t' "`v'"
 
         tempname RF RR
-        capture frame _smpwork: tab `v' if !missing(`v'), matcell(`RF') matrow(`RR')
+        capture frame `smpwork': tab `v' if !missing(`v'), matcell(`RF') matrow(`RR')
         if _rc {
-            frame drop _smpwork
+            frame drop `smpwork'
             di as err "surveymap paths: could not tabulate `v'"
             exit _rc
         }
         local nr = r(r)
         if `nr' > 30 {
-            frame drop _smpwork
+            frame drop `smpwork'
             di as err "surveymap paths: `v' has `nr' distinct answers"
             di as err "    a flow map needs a handful per item.  Band it first,"
             di as err "    for example  egen `v'_b = cut(`v'), at(...)  and map"
@@ -149,7 +151,7 @@ program define _sm_paths, rclass
             exit 198
         }
         if `nr' == 0 {
-            frame drop _smpwork
+            frame drop `smpwork'
             di as err "surveymap paths: nobody in scope answered `v'"
             di as err "    a column with one all-grey block says nothing; drop it"
             exit 2000
@@ -166,12 +168,12 @@ program define _sm_paths, rclass
                 }
             }
         }
-        frame _smpwork {
+        frame `smpwork' {
             quietly gen byte _smS`t' = `KO' if !missing(`v')
             quietly replace  _smS`t' = `KM' if missing(`v')
         }
         local rvl ""
-        frame _smpwork: local rvl : value label `v'
+        frame `smpwork': local rvl : value label `v'
         forvalues s = 1/`top' {
             local key_`t'_`s' ""
             local dec_`t'_`s' ""
@@ -181,15 +183,16 @@ program define _sm_paths, rclass
             * compare against the matrix element, never a macro copy of it:
             * a macro keeps 16 digits and a float code like .1 needs 17 to
             * round-trip, so the macro copy matches nobody
-            frame _smpwork: quietly replace _smS`t' = `rk`i'' if `v' == `RR'[`i', 1]
+            frame `smpwork': quietly replace _smS`t' = `rk`i'' if `v' == `RR'[`i', 1]
             local vtxt = strofreal(`RR'[`i', 1], "%12.0g")
             local key_`t'_`rk`i'' "`vtxt'"
             local dec ""
             if `"`rvl'"' != "" & `RR'[`i', 1] == int(`RR'[`i', 1]) ///
                 & abs(`RR'[`i', 1]) < 2147483620 {
                 local iv = int(`RR'[`i', 1])
-                frame _smpwork: capture local dec : label `rvl' `iv', strict
+                frame `smpwork': capture local dec : label `rvl' `iv', strict
             }
+            mata: st_local("dec", subinstr(subinstr(st_local("dec"), char(96), char(39)), char(36), char(7)))
             if `"`dec'"' == "" local dec "`vtxt'"
             local dec_`t'_`rk`i'' `"`dec'"'
         }
@@ -203,19 +206,19 @@ program define _sm_paths, rclass
         * node counts, and the invariant: the slots partition the scope
         local tot = 0
         forvalues s = 1/`KM' {
-            frame _smpwork: quietly count if _smS`t' == `s'
+            frame `smpwork': quietly count if _smS`t' == `s'
             local n_`t'_`s' = r(N)
             local tot = `tot' + r(N)
             local wn_`t'_`s' "."
             if "`wvar'" != "" {
-                frame _smpwork {
+                frame `smpwork' {
                     _smp_wsum "`wvar'" "_smS`t' == `s'"
                     local wn_`t'_`s' "`s(o)'"
                 }
             }
         }
         if `tot' != `N' {
-            frame drop _smpwork
+            frame drop `smpwork'
             di as err "surveymap paths: internal error at `v':"
             di as err "    the states add to `tot', not `N'"
             di as err "    this is a bug in surveymap; please report it"
@@ -228,11 +231,11 @@ program define _sm_paths, rclass
         local u = `t' + 1
         forvalues a = 1/`KM' {
             forvalues b = 1/`KM' {
-                frame _smpwork: quietly count if _smS`t' == `a' & _smS`u' == `b'
+                frame `smpwork': quietly count if _smS`t' == `a' & _smS`u' == `b'
                 local f_`t'_`a'_`b' = r(N)
                 local wf_`t'_`a'_`b' "."
                 if "`wvar'" != "" & r(N) > 0 {
-                    frame _smpwork {
+                    frame `smpwork' {
                         _smp_wsum "`wvar'" "_smS`t' == `a' & _smS`u' == `b'"
                         local wf_`t'_`a'_`b' "`s(o)'"
                     }
@@ -248,7 +251,7 @@ program define _sm_paths, rclass
     forvalues t = 1/`K' {
         local slist "`slist' _smS`t'"
     }
-    frame _smpwork {
+    frame `smpwork' {
         tempvar seqs
         quietly gen str1 `seqs' = ""
         forvalues t = 1/`K' {
@@ -269,7 +272,7 @@ program define _sm_paths, rclass
         quietly count
         local ndistinct = r(N)
     }
-    frame drop _smpwork
+    frame drop `smpwork'
 
     * ---- journal ---------------------------------------------------------
     * default names are overwritten; a name you give needs replace
@@ -422,11 +425,16 @@ program define _smp_wrow
         local `f' = strtrim(`"``f''"')
         if `"``f''"' == "" local `f' "."
     }
+    * a dollar sign in a label travels as char(7) and is put back here, so
+    * the text after it is never read as the name of a global
+    foreach f in vallabel gated_by {
+        local `f' = subinstr(`"``f''"', char(7), char(36), .)
+    }
     file write `JH' `"`seq'"' _tab `"`class'"' _tab `"`var'"' _tab        ///
-        `"`position'"' _tab `"`vallabel'"' _tab `"`value'"' _tab           ///
+        `"`position'"' _tab `"`macval(vallabel)'"' _tab `"`value'"' _tab           ///
         `"`gatevar'"' _tab `"`n_asked'"' _tab `"`n_answered'"' _tab        ///
         `"`n_nonresp'"' _tab `"`n_sysmiss'"' _tab `"`pct_answered'"' _tab  ///
-        `"`rate'"' _tab `"`status'"' _tab `"`gate'"' _tab `"`gated_by'"'   ///
+        `"`rate'"' _tab `"`status'"' _tab `"`gate'"' _tab `"`macval(gated_by)'"'   ///
         _tab `"`pooled'"' _tab `"`type'"' _tab `"`severity'"' _tab         ///
         `"`flags'"' _tab `"`w_asked'"' _tab `"`w_answered'"' _tab           ///
         `"`pct_answered_w'"' _n

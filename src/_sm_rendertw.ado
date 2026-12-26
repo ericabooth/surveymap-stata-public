@@ -1,4 +1,4 @@
-*! version 0.8.8  25dec2026  Eric A. Booth, Sr Researcher, Texas 2036
+*! version 0.8.9  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertw : draw a surveymap journal (schema v2) as a native twoway
 *!            boxes-and-arrows figure, for a paper or a slide
 *!
@@ -68,16 +68,13 @@ program define _sm_rendertw
             quietly replace `v' = "." if `v' == ""
         }
         * neutralize before any value passes through a macro:
-        * backtick and double quote become apostrophes (mermaid labels must
-        * not carry double quotes), dollar becomes a placeholder swapped back
-        * at write time, "<" would read as an html tag and gets mermaid's own
-        * entity form
+        * backtick and double quote become apostrophes, and dollar becomes a
+        * placeholder that is swapped back in the graph text
         foreach v in class var vallabel value gatevar status gate gated_by ///
             pooled type severity flags {
             quietly replace `v' = subinstr(`v', char(96), char(39), .)
             quietly replace `v' = subinstr(`v', char(34), char(39), .)
             quietly replace `v' = subinstr(`v', char(36), char(2),  .)
-            quietly replace `v' = subinstr(`v', "<", "#60;", .)
         }
     }
     frame `J': local NR = _N
@@ -318,7 +315,7 @@ program define _sm_rendertw
                 _srw_n `"`nn_`q''"'
                 local txts `"`txts' text(`= `y' - 2.2' `= `fl' + 0.5' "`s(o)' (`pa_`q''%)", size(@SZS@) color(gs4) placement(e))"'
                 local rr = real(`"`nr_`q''"')
-                local aa = real(`"`nn_`q''"')
+                local aa = real(`"`na_`q''"')
                 if `rr' < . & `aa' < . & `aa' > 0 {
                     if `rr' > 0.05 * `aa' {
                         _srw_n `"`nr_`q''"'
@@ -419,7 +416,7 @@ program define _sm_rendertw
                         local dashsegs `"`dashsegs' `lt' `cx' `lt' `xr' `lb' `cx' `lb' `xr' `lt' `cx' `lb' `cx' `lt' `xr' `lb' `xr'"'
                         _srw_ell 15 `"`v_`q''"'
                         local bnm `"`s(o)'"'
-                        _srw_ell `= max(6, 28 - strlen(`"`bnm'"') - 3)' `"`lb_`q''"'
+                        _srw_ell `= max(6, 28 - ustrlen(`"`bnm'"') - 3)' `"`lb_`q''"'
                         local bwl `"`s(o)'"'
                         if `"`bwl'"' == "." local bwl ""
                         if `"`bwl'"' != "" local bnm `"`bnm' `=uchar(183)' `bwl'"'
@@ -432,7 +429,7 @@ program define _sm_rendertw
                         * static figure has no hover for a reader to fall back on
                         _srw_ell 15 `"`v_`q''"'
                         local bnm `"`s(o)'"'
-                        _srw_ell `= max(6, 28 - strlen(`"`bnm'"') - 3)' `"`lb_`q''"'
+                        _srw_ell `= max(6, 28 - ustrlen(`"`bnm'"') - 3)' `"`lb_`q''"'
                         local bwl `"`s(o)'"'
                         if `"`bwl'"' == "." local bwl ""
                         if `"`bwl'"' != "" local bnm `"`bnm' `=uchar(183)' `bwl'"'
@@ -462,7 +459,7 @@ program define _sm_rendertw
         local boxsegs `"`boxsegs' `bt' `x' `bt' `xr' `bb' `x' `bb' `xr' `bt' `x' `bb' `x' `bt' `xr' `bb' `xr'"'
         _srw_ell 15 `"`v_`p''"'
         local bnm `"`s(o)'"'
-        _srw_ell `= max(6, 28 - strlen(`"`bnm'"') - 3)' `"`lb_`p''"'
+        _srw_ell `= max(6, 28 - ustrlen(`"`bnm'"') - 3)' `"`lb_`p''"'
         local bwl `"`s(o)'"'
         if `"`bwl'"' == "." local bwl ""
         if `"`bwl'"' != "" local bnm `"`bnm' `=uchar(183)' `bwl'"'
@@ -471,7 +468,7 @@ program define _sm_rendertw
         local txts `"`txts' text(`= `bt' - 2.2' `= `x' + 0.5' "`s(o)' (`pa_`p''%)", size(@SZS@) color(gs4) placement(e))"'
         * a lot of declined answers is worth a flag, in text and never colour alone
         local rr = real(`"`nr_`p''"')
-        local aa = real(`"`nn_`p''"')
+        local aa = real(`"`na_`p''"')
         if `rr' < . & `aa' < . & `aa' > 0 {
             if `rr' > 0.05 * `aa' {
                 _srw_n `"`nr_`p''"'
@@ -554,12 +551,15 @@ program define _sm_rendertw
     local txts : subinstr local txts "@SZL@" "`= `sz' * 0.85'", all
     local txts : subinstr local txts "@SZH@" "`= `sz' * 0.95'", all
     local txts : subinstr local txts "@SZC@" "`= `sz' * 0.9'", all
+    local txts : subinstr local txts "`=char(2)'" "{c S|}", all
     local txts : subinstr local txts "@SZP@" "`= `sz' * 0.72'", all
 
-    capture confirm file `"`saving'.png"'
-    if !_rc & "`replace'" == "" {
-        display as error "file `saving'.png already exists; specify replace"
-        exit 602
+    foreach e in png svg {
+        capture confirm file `"`saving'.`e'"'
+        if !_rc & "`replace'" == "" {
+            display as error "file `saving'.`e' already exists; specify replace"
+            exit 602
+        }
     }
 
     twoway `plots', `txts'                                    ///
@@ -590,14 +590,15 @@ program define _sm_rendertw
         * the GUI reports c(os)=MacOSX but the console build reports Unix,
         * so the reliable Mac test is the machine type
         if "`c(os)'" == "MacOSX" | strpos("`c(machine_type)'", "Mac") {
-            capture quietly graph export `"`saving'.pdf"', replace
+            tempfile pdfb
+            capture quietly graph export `"`pdfb'.pdf"', replace
             if !_rc {
-                shell /usr/bin/sips -s format png --resampleWidth `width' "`saving'.pdf" --out "`saving'.png" > /dev/null 2>&1
+                shell /usr/bin/sips -s format png --resampleWidth `width' "`pdfb'.pdf" --out "`saving'.png" > /dev/null 2>&1
                 capture confirm file `"`saving'.png"'
                 if !_rc {
                     local prc 0
                 }
-                capture erase `"`saving'.pdf"'
+                capture erase `"`pdfb'.pdf"'
             }
         }
     }
@@ -639,7 +640,7 @@ program define _srw_name, sclass
     args v lab
     _srw_ell 15 `"`v'"'
     local bnm `"`s(o)'"'
-    _srw_ell `= max(6, 28 - strlen(`"`bnm'"') - 3)' `"`lab'"'
+    _srw_ell `= max(6, 28 - ustrlen(`"`bnm'"') - 3)' `"`lab'"'
     local bwl `"`s(o)'"'
     if `"`bwl'"' != "." & `"`bwl'"' != "" local bnm `"`bnm' `=uchar(183)' `bwl'"'
     sreturn local o `"`bnm'"'
@@ -648,11 +649,12 @@ end
 * trim to maxlen with a middle ellipsis, only when it overflows -> s(o)
 program define _srw_ell, sclass
     args maxlen t
-    if strlen(`"`t'"') <= `maxlen' {
+    if ustrlen(`"`t'"') <= `maxlen' {
         sreturn local o `"`t'"'
         exit
     }
     local h1 = floor((`maxlen' - 1) / 2)
     local h2 = `maxlen' - 1 - `h1'
-    sreturn local o = substr(`"`t'"', 1, `h1') + "~" + substr(`"`t'"', -`h2', .)
+    sreturn local o = usubstr(`"`t'"', 1, `h1') + "~" + ///
+        usubstr(`"`t'"', ustrlen(`"`t'"') - `h2' + 1, .)
 end
